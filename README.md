@@ -1,7 +1,7 @@
 # TradeLab
 
 Instagram → ücretsiz mini kurs → birebir mentorluk hunisi için Türkçe, mobil öncelikli web platformu.
-Ürün stratejisi ve kapsam: [`claude.md`](./claude.md).
+Ürün stratejisi ve kapsam: [`claude.md`](./claude.md) · Uygulama planı ve durum: [`docs/PLAN.md`](./docs/PLAN.md).
 
 ## Teknoloji
 
