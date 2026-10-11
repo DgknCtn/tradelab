@@ -1,0 +1,6 @@
+.claude/
+drizzle/
+node_modules/
+.next/
+package-lock.json
+claude.md

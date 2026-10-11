@@ -1,0 +1,35 @@
+import { z } from "zod";
+
+/** Boş string'i "tanımsız" kabul eder (.env dosyasında `KEY=` gibi satırlar için). */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
+
+const serverSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  AUTH_SECRET: optional(z.string().min(32)),
+  ADMIN_EMAIL: optional(z.email()),
+  SENTRY_DSN: optional(z.url()),
+  NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
+});
+
+export type ServerEnv = z.infer<typeof serverSchema>;
+
+export function parseServerEnv(raw: Record<string, string | undefined>): ServerEnv {
+  const result = serverSchema.safeParse(raw);
+  if (!result.success) {
+    const issues = result.error.issues
+      .map((i) => `  - ${i.path.join(".")}: ${i.message}`)
+      .join("\n");
+    throw new Error(`Geçersiz ortam değişkenleri:\n${issues}`);
+  }
+  return result.data;
+}
+
+let cached: ServerEnv | undefined;
+
+/** Sunucu ortam değişkenleri; ilk erişimde doğrulanır. */
+export function serverEnv(): ServerEnv {
+  cached ??= parseServerEnv(process.env);
+  return cached;
+}
