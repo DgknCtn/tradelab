@@ -7,6 +7,7 @@ const optional = <T extends z.ZodType>(schema: T) =>
 const serverSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  DIRECT_URL: optional(z.url({ protocol: /^postgres(ql)?$/ })),
   AUTH_SECRET: optional(z.string().min(32)),
   ADMIN_EMAIL: optional(z.email()),
   SENTRY_DSN: optional(z.url()),

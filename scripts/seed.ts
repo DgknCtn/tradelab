@@ -22,7 +22,7 @@ const MINI_COURSE_LESSONS = [
 
 async function main() {
   const env = parseServerEnv(process.env);
-  const pool = new Pool({ connectionString: env.DATABASE_URL });
+  const pool = new Pool({ connectionString: env.DIRECT_URL ?? env.DATABASE_URL });
   const db = drizzle(pool);
 
   try {

@@ -6,7 +6,7 @@ Instagram → ücretsiz mini kurs → birebir mentorluk hunisi için Türkçe, m
 ## Teknoloji
 
 Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS v4 + shadcn/ui (Radix) ·
-PostgreSQL (Neon) + Drizzle ORM · Auth.js · Sentry · Vitest · Vercel
+PostgreSQL (Supabase) + Drizzle ORM · Auth.js · Sentry · Vitest · Vercel
 
 ## Kurulum
 
@@ -14,7 +14,7 @@ Gereksinim: Node.js **20.18.1+** (önerilen: 22 LTS).
 
 ```bash
 npm install
-cp .env.example .env   # DATABASE_URL ve ADMIN_EMAIL değerlerini doldurun
+cp .env.example .env   # DATABASE_URL, DIRECT_URL ve ADMIN_EMAIL değerlerini doldurun
 npm run db:migrate     # şemayı veritabanına uygular
 npm run db:seed        # örnek kurs, mentorluk programı ve admin kullanıcı
 npm run dev            # http://localhost:3000
@@ -58,6 +58,10 @@ scripts/seed.ts        geliştirme verisi
 - `orders.idempotency_key`, `payments.provider_reference`, `enrollments.order_id` ve
   `webhook_events (provider, external_id)` tekrar eden sipariş/ödeme bildirimlerine karşı unique'tir.
 - Kart verisi hiçbir tabloda saklanmaz.
+- **Supabase:** tüm tablolarda RLS açık ve policy yok; Supabase Data API (anon key) hiçbir satıra
+  erişemez. Uygulama sunucudan bağlanır. Yeni tablolara `.enableRLS()` eklenmelidir.
+- Uygulama transaction pooler'ı (`DATABASE_URL`, port 6543), migration ve seed session pooler'ı
+  (`DIRECT_URL`, port 5432) kullanır.
 - Sentry'ye kişisel veri gönderilmez (`src/lib/sentry-options.ts`).
 
 ## Yol haritası

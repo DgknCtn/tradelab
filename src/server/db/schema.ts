@@ -22,6 +22,10 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
+// Supabase notu: tüm tablolarda RLS açık ve hiç policy yok. Böylece Supabase Data API
+// (anon/authenticated rolleri) hiçbir satıra erişemez; uygulama sunucudan postgres
+// rolüyle bağlandığı için (RLS bypass) etkilenmez. Yeni tablolarda .enableRLS() unutmayın.
+
 // ---------------------------------------------------------------------------
 // Enum'lar
 // ---------------------------------------------------------------------------
@@ -110,7 +114,7 @@ export const users = pgTable("users", {
   accountStatus: accountStatus("account_status").notNull().default("active"),
   leadStage: leadStage("lead_stage").notNull().default("new"),
   ...timestamps,
-});
+}).enableRLS();
 
 export const accounts = pgTable(
   "accounts",
@@ -130,7 +134,7 @@ export const accounts = pgTable(
     session_state: text("session_state"),
   },
   (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })],
-);
+).enableRLS();
 
 export const sessions = pgTable("sessions", {
   sessionToken: text("session_token").primaryKey(),
@@ -138,7 +142,7 @@ export const sessions = pgTable("sessions", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   expires: timestamp("expires", { withTimezone: true, mode: "date" }).notNull(),
-});
+}).enableRLS();
 
 export const verificationTokens = pgTable(
   "verification_tokens",
@@ -148,7 +152,7 @@ export const verificationTokens = pgTable(
     expires: timestamp("expires", { withTimezone: true, mode: "date" }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
-);
+).enableRLS();
 
 // ---------------------------------------------------------------------------
 // İzinler ve lead profili
@@ -172,7 +176,7 @@ export const consents = pgTable(
     policyVersion: text("policy_version").notNull(),
   },
   (t) => [index("consents_user_type_idx").on(t.userId, t.consentType, t.capturedAt)],
-);
+).enableRLS();
 
 export const leadProfiles = pgTable("lead_profiles", {
   userId: text("user_id")
@@ -185,7 +189,7 @@ export const leadProfiles = pgTable("lead_profiles", {
   campaignTag: text("campaign_tag"), // utm_campaign / içerik etiketi
   attribution: jsonb("attribution").$type<Record<string, string>>(), // first-touch UTM seti
   ...timestamps,
-});
+}).enableRLS();
 
 // ---------------------------------------------------------------------------
 // Kurs
@@ -201,7 +205,7 @@ export const courses = pgTable("courses", {
   isFree: boolean("is_free").notNull().default(true),
   publishedAt: timestamp("published_at", { withTimezone: true }),
   ...timestamps,
-});
+}).enableRLS();
 
 export const lessons = pgTable(
   "lessons",
@@ -224,7 +228,7 @@ export const lessons = pgTable(
     uniqueIndex("lessons_course_slug_uq").on(t.courseId, t.slug),
     index("lessons_course_position_idx").on(t.courseId, t.position),
   ],
-);
+).enableRLS();
 
 export const lessonProgress = pgTable(
   "lesson_progress",
@@ -240,7 +244,7 @@ export const lessonProgress = pgTable(
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
-);
+).enableRLS();
 
 // ---------------------------------------------------------------------------
 // Mentorluk, sipariş, ödeme, erişim
@@ -258,7 +262,7 @@ export const mentorshipPrograms = pgTable("mentorship_programs", {
   durationWeeks: integer("duration_weeks"),
   status: contentStatus("status").notNull().default("draft"),
   ...timestamps,
-});
+}).enableRLS();
 
 export const orders = pgTable(
   "orders",
@@ -277,7 +281,7 @@ export const orders = pgTable(
     ...timestamps,
   },
   (t) => [index("orders_user_idx").on(t.userId)],
-);
+).enableRLS();
 
 export const payments = pgTable(
   "payments",
@@ -293,7 +297,7 @@ export const payments = pgTable(
     ...timestamps,
   },
   (t) => [index("payments_order_idx").on(t.orderId)],
-);
+).enableRLS();
 
 export const enrollments = pgTable(
   "enrollments",
@@ -314,7 +318,7 @@ export const enrollments = pgTable(
     ...timestamps,
   },
   (t) => [index("enrollments_user_idx").on(t.userId)],
-);
+).enableRLS();
 
 /** Ödeme bildirimlerinin tekrar işlenmesini engeller. */
 export const webhookEvents = pgTable(
@@ -328,7 +332,7 @@ export const webhookEvents = pgTable(
     processedAt: timestamp("processed_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("webhook_events_provider_external_uq").on(t.provider, t.externalId)],
-);
+).enableRLS();
 
 // ---------------------------------------------------------------------------
 // E-posta, KVKK talepleri, analitik
@@ -355,7 +359,7 @@ export const emailJobs = pgTable(
       .on(t.scheduledAt)
       .where(sql`${t.sentAt} is null and ${t.cancelledAt} is null`),
   ],
-);
+).enableRLS();
 
 export const dataRequests = pgTable("data_requests", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -365,7 +369,7 @@ export const dataRequests = pgTable("data_requests", {
   note: text("note"),
   requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
   completedAt: timestamp("completed_at", { withTimezone: true }),
-});
+}).enableRLS();
 
 export const analyticsEvents = pgTable(
   "analytics_events",
@@ -382,4 +386,4 @@ export const analyticsEvents = pgTable(
     index("analytics_events_name_time_idx").on(t.eventName, t.occurredAt),
     index("analytics_events_user_idx").on(t.userId),
   ],
-);
+).enableRLS();
