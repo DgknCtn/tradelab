@@ -13,6 +13,9 @@ const serverSchema = z.object({
   RESEND_API_KEY: optional(z.string().startsWith("re_")),
   EMAIL_FROM: z.string().default("TradeLab <onboarding@resend.dev>"),
   SENTRY_DSN: optional(z.url()),
+  // Bunny Stream (opsiyonel): tanımlıysa "bunny:<video-id>" dersleri imzalı URL ile oynatılır.
+  BUNNY_STREAM_LIBRARY_ID: optional(z.string().regex(/^\d+$/)),
+  BUNNY_STREAM_TOKEN_KEY: optional(z.string().min(8)),
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
 });
 

@@ -2,10 +2,11 @@ import "server-only";
 import NextAuth from "next-auth";
 import Resend from "next-auth/providers/resend";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { serverEnv } from "@/env";
 import { db, schema } from "@/server/db";
 import { track } from "@/server/analytics/track";
+import { advanceLeadStage } from "@/server/leads/stage";
 import { sendEmail } from "@/server/email/send";
 import { consumeRateLimit, RATE_LIMITS } from "@/server/rate-limit";
 import { clientIp, hashKey } from "@/server/request-context";
@@ -79,12 +80,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // E-posta bağlantısına ilk tıklama = e-posta doğrulandı (claude.md 5.2).
     async signIn({ user }) {
       if (!user.id) return;
-      const updated = await db
-        .update(schema.users)
-        .set({ leadStage: "email_verified" })
-        .where(and(eq(schema.users.id, user.id), eq(schema.users.leadStage, "new")))
-        .returning({ id: schema.users.id });
-      if (updated.length > 0) await track({ name: "email_verified", userId: user.id });
+      if (await advanceLeadStage(user.id, "email_verified")) {
+        await track({ name: "email_verified", userId: user.id });
+      }
     },
   },
 });

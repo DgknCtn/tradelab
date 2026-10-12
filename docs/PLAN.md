@@ -1,13 +1,14 @@
 # TradeLab — MVP Uygulama Planı
 
-## Durum (2026-10-12)
+## Durum (2026-10-12, M2 sonrası)
 
-| Aşama                           | Durum         | Not                                                                              |
-| ------------------------------- | ------------- | -------------------------------------------------------------------------------- |
-| M0 — İskelet                    | ✅ Tamamlandı | Next.js 16 + Drizzle + Sentry + CI; şema ve seed Supabase'e uygulandı            |
-| M1 — Landing + Kayıt + Analitik | ✅ Tamamlandı | Uçtan uca test edildi (UTM → kayıt → magic link → giriş → olaylar/izinler DB'de) |
-| M2 — Mini kurs                  | ⏭️ Sıradaki   | `/kurs` şimdilik yer tutucu (oturum korumalı ders listesi)                       |
-| M3–M6                           | ⏳ Bekliyor   |                                                                                  |
+| Aşama                             | Durum         | Not                                                                              |
+| --------------------------------- | ------------- | -------------------------------------------------------------------------------- |
+| M0 — İskelet                      | ✅ Tamamlandı | Next.js 16 + Drizzle + Sentry + CI; şema ve seed Supabase'e uygulandı            |
+| M1 — Landing + Kayıt + Analitik   | ✅ Tamamlandı | Uçtan uca test edildi (UTM → kayıt → magic link → giriş → olaylar/izinler DB'de) |
+| M2 — Mini kurs                    | ✅ Tamamlandı | 6 ders tamamlanınca course_completed üretildiği uçtan uca test edildi            |
+| M3 — Mentorluk + Checkout + Ödeme | ⏭️ Sıradaki   | Program kapsamı/fiyatı ve iyzico hesabı bekleniyor                               |
+| M4–M6                             | ⏳ Bekliyor   |                                                                                  |
 
 **Plandan sapmalar / alınan kararlar**
 
@@ -28,6 +29,13 @@
 - Çerezler: `tl_ft` (ilk temas UTM, 90 gün), `tl_aid` (anonim kimlik). **Çerez onayı banner'ı gerekip gerekmediği hukuki değerlendirmede netleşmeli.**
 - Next.js 16 + Auth.js: oturum okuyan kod `await connection()` ile başlamalı (Auth.js prerender'da `crypto` kullanıyor) — `src/server/auth/guards.ts`.
 - Bilinen risk: kurumsal e-posta tarayıcıları (Outlook Safe Links) bağlantıyı önceden açıp tek kullanımlık token'ı harcayabilir. Şikâyet gelirse "Girişi onayla" ara sayfası eklenecek.
+
+- Video: `lessons.content_reference` = `youtube:<id>` (liste dışı video, ücretsiz başlangıç) veya `bunny:<guid>` (imzalı, erişim kontrollü; `BUNNY_STREAM_*` env). Plan Bunny'ydi; ücretsiz başlamak için YouTube desteği eklendi, ders bazında geçiş yapılabilir.
+- Ders metni markdown (`react-markdown`, ham HTML render edilmez).
+- Kurs içeriği `"use cache"` + `cacheTag("course:<slug>")` ile önbellekli; M5'te admin düzenlemesi bu etiketi geçersiz kılmalı. İlerleme kişiye özel, önbelleksiz.
+- "Başladı" kaydı render'da değil, ders açıldığında istemciden (`startLesson`) yazılır — prefetch ilerleme üretmesin.
+- `lead_stage` yalnız ileri gider (`src/server/leads/stage.ts`).
+- Dev ortamı notu: Scribe gibi `<html>`'e öznitelik ekleyen tarayıcı eklentileri, dev modunda dinamik rotalarda sonsuz yeniden yüklemeye yol açıyor (Next dev HMR davranışı). Üretimde sorun yok; test için eklentisiz profil veya `next build && next start` kullanın.
 
 **Kampanya bağlantıları (Instagram):**
 
