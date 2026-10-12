@@ -9,7 +9,19 @@ export function escapeHtml(value: string): string {
 }
 
 /** Tasarım yönü A ("Defter") renkleriyle sade, tablo tabanlı e-posta iskeleti. */
-export function emailLayout({ preheader, body }: { preheader: string; body: string }): string {
+export function emailLayout({
+  preheader,
+  body,
+  footerLinks = [],
+}: {
+  preheader: string;
+  body: string;
+  /** Alt bilgideki bağlantılar (ör. abonelikten çıkma). */
+  footerLinks?: { href: string; label: string }[];
+}): string {
+  const links = footerLinks
+    .map((l) => `<a href="${escapeHtml(l.href)}" style="color:#6b7280">${escapeHtml(l.label)}</a>`)
+    .join(" · ");
   return `<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
 <body style="margin:0;background:#faf7f2;font-family:Arial,Helvetica,sans-serif;color:#1f2a37">
@@ -20,7 +32,7 @@ export function emailLayout({ preheader, body }: { preheader: string; body: stri
 <tr><td style="padding:8px 28px 28px;font-size:15px;line-height:1.6">${body}</td></tr>
 </table>
 <p style="max-width:480px;font-size:12px;color:#6b7280;line-height:1.5;margin:16px 0 0">
-TradeLab içerikleri eğitim amaçlıdır; yatırım tavsiyesi değildir.</p>
+TradeLab içerikleri eğitim amaçlıdır; yatırım tavsiyesi değildir.${links ? `<br>${links}` : ""}</p>
 </td></tr></table></body></html>`;
 }
 

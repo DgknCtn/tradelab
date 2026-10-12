@@ -29,6 +29,13 @@
       "when": 1791791900478,
       "tag": "0003_checkout_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791793353448,
+      "tag": "0004_course_reminders_pref",
+      "breakpoints": true
     }
   ]
 }

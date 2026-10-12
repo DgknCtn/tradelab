@@ -67,7 +67,7 @@ async function Result({
         </ol>
         <p className="text-muted-foreground mt-6 text-sm">Sipariş no: {order.id}</p>
         <Button asChild size="xl" className="mt-8">
-          <Link href="/kurs">Kursa dön</Link>
+          <Link href="/mentorluk/baslangic">Başlangıç formunu doldur</Link>
         </Button>
       </>
     );

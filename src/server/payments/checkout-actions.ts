@@ -9,6 +9,7 @@ import { track } from "@/server/analytics/track";
 import { getCurrentUser } from "@/server/auth/guards";
 import { POLICY_VERSIONS } from "@/server/consent/policies";
 import { db, schema } from "@/server/db";
+import { enqueueMentorshipFollowup } from "@/server/email/jobs";
 import { advanceLeadStage } from "@/server/leads/stage";
 import { getPublishedProgram } from "@/server/mentorship/queries";
 import { consumeRateLimit } from "@/server/rate-limit";
@@ -105,6 +106,7 @@ export async function startCheckout(
     policyVersion: POLICY_VERSIONS.distance_sales,
   });
   await advanceLeadStage(user.id, "checkout_started");
+  await enqueueMentorshipFollowup(user.id);
   await track({
     name: "checkout_started",
     userId: user.id,

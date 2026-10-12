@@ -20,6 +20,10 @@ const serverSchema = z.object({
   IYZICO_API_KEY: optional(z.string().min(8)),
   IYZICO_SECRET_KEY: optional(z.string().min(8)),
   IYZICO_BASE_URL: optional(z.url()),
+  // Vercel Cron isteklerini doğrulamak için (Authorization: Bearer <CRON_SECRET>).
+  CRON_SECRET: optional(z.string().min(16)),
+  // Onboarding sonrası ilk görüşme için harici takvim bağlantısı (Cal.com, Calendly vb.).
+  BOOKING_URL: optional(z.url()),
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
 });
 

@@ -53,6 +53,8 @@ export const consentType = pgEnum("consent_type", [
   "distance_sales", // mesafeli satış sözleşmesi
   "marketing_email",
   "marketing_whatsapp",
+  // İzin değil tercih: kurs hatırlatma e-postaları varsayılan açık, "withdrawn" ile kapanır.
+  "course_reminders",
 ]);
 export const consentStatus = pgEnum("consent_status", ["granted", "withdrawn"]);
 

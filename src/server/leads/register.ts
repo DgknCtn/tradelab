@@ -4,6 +4,7 @@ import type { LeadFormInput } from "@/lib/validation/lead";
 import type { Attribution } from "@/lib/utm";
 import { db, schema } from "@/server/db";
 import { POLICY_VERSIONS } from "@/server/consent/policies";
+import { enqueueSignupSequence } from "@/server/email/jobs";
 
 /**
  * Kayıt formundan lead oluşturur. Aynı e-posta tekrar gelirse yeni hesap
@@ -70,6 +71,8 @@ export async function createLead(
     }
 
     if (consentRows.length > 0) await tx.insert(schema.consents).values(consentRows);
+    // +1 gün, +3 gün, +7 gün e-postaları; gönderim anında kullanıcının durumu tekrar kontrol edilir.
+    if (isNew) await enqueueSignupSequence(userId, tx);
 
     return { userId, isNew };
   });

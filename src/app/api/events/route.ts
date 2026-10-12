@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { track } from "@/server/analytics/track";
 import { auth } from "@/server/auth";
+import { enqueueMentorshipFollowup } from "@/server/email/jobs";
 import { advanceLeadStage } from "@/server/leads/stage";
 import { consumeRateLimit, RATE_LIMITS } from "@/server/rate-limit";
 import { clientIp, hashKey, trackingContext } from "@/server/request-context";
@@ -34,6 +35,8 @@ export async function POST(request: NextRequest) {
   const userId = (await auth())?.user?.id ?? null;
   if (userId && body.name === "mentorship_page_viewed") {
     await advanceLeadStage(userId, "mentorship_viewed");
+    // Pazarlama takibi: gönderim anında izin ve müşteri durumu kontrol edilir.
+    await enqueueMentorshipFollowup(userId);
   }
   await track({
     name: body.name,

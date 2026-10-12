@@ -1,11 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { and, count, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { track } from "@/server/analytics/track";
 import { getCurrentUser } from "@/server/auth/guards";
 import { db, schema } from "@/server/db";
+import { dedupeKey, enqueueEmail, processDueEmails } from "@/server/email/jobs";
 import { advanceLeadStage } from "@/server/leads/stage";
 
 const lessonIdSchema = z.uuid();
@@ -144,5 +146,8 @@ async function completeCourseIfDone(userId: string, courseId: string): Promise<b
 
   await advanceLeadStage(userId, "course_completed");
   await track({ name: "course_completed", userId, properties: { course_id: courseId } });
+  await enqueueEmail(userId, "course_completed", { suffix: courseId });
+  // Yanıt döndükten sonra hemen gönder; başarısız olursa günlük cron tekrar dener.
+  after(() => processDueEmails({ dedupeKey: dedupeKey(userId, "course_completed", courseId) }));
   return true;
 }

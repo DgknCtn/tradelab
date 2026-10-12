@@ -1,8 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { after } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import { track } from "@/server/analytics/track";
+import { dedupeKey, enqueueEmail, processDueEmails } from "@/server/email/jobs";
 import { advanceLeadStage } from "@/server/leads/stage";
 import { getPaymentProvider } from "./index";
 
@@ -99,16 +101,8 @@ export async function confirmPayment(token: string, source: "callback" | "webhoo
       .insert(schema.enrollments)
       .values({ userId: order.userId, programId: order.programId, orderId: order.id })
       .onConflictDoNothing({ target: schema.enrollments.orderId });
-    // Onay e-postası M4'teki gönderici tarafından işlenir.
-    await tx
-      .insert(schema.emailJobs)
-      .values({
-        userId: order.userId,
-        template: "order_confirmation",
-        dedupeKey: `${order.userId}:order_confirmation:${order.id}`,
-        scheduledAt: new Date(),
-      })
-      .onConflictDoNothing({ target: schema.emailJobs.dedupeKey });
+    // Onay e-postası aynı transaction'da kuyruğa girer; aşağıda hemen gönderilir.
+    await enqueueEmail(order.userId, "order_confirmation", { suffix: order.id, tx });
     return true;
   });
 
@@ -118,6 +112,9 @@ export async function confirmPayment(token: string, source: "callback" | "webhoo
       await advanceLeadStage(order.userId, "customer");
       await track({ name: "payment_succeeded", userId: order.userId, properties: props });
       await track({ name: "enrollment_activated", userId: order.userId, properties: props });
+      after(() =>
+        processDueEmails({ dedupeKey: dedupeKey(order.userId, "order_confirmation", order.id) }),
+      );
     } else {
       await track({
         name: "payment_failed",

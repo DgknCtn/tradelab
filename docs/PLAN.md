@@ -1,6 +1,6 @@
 # TradeLab — MVP Uygulama Planı
 
-## Durum (2026-10-12, M3 sonrası)
+## Durum (2026-10-12, M4 sonrası)
 
 | Aşama                             | Durum          | Not                                                                                 |
 | --------------------------------- | -------------- | ----------------------------------------------------------------------------------- |
@@ -45,6 +45,13 @@
 - Program fiyatı/yayın durumu `mentorship_programs`'tan; fiyat 0 veya taslaksa satış sayfası "hazırlanıyor" gösterir. Metinler `src/content/mentorship.ts`.
 - İade: `refundOrder()` servis fonksiyonu hazır (iyzico Refund V2, tek kalem sepet) ama UI M5 admin panelinde; henüz test edilmedi.
 - Bilinen: terk edilen checkout'lar `pending` kalır; M4 cron'unda süresi geçenler `cancelled` yapılabilir.
+
+- E-posta akışı (`src/server/email/`): kayıtta +1/+3/+7 gün işleri kuyruğa girer; **karar gönderim anında** güncel duruma göre verilir (`rules.ts`, test edildi). Kategoriler: işlemsel (sipariş onayı, kurs tamamlandı) her zaman; hatırlatmalar (kurs) varsayılan açık, `course_reminders` tercihiyle kapanır; pazarlama (mentorluk takibi, kurs sonu mentorluk paragrafı) yalnız `marketing_email` izniyle.
+- Vercel Hobby'de cron günde 1 kez (`vercel.json`, 06:00 UTC). Sipariş onayı ve kurs tamamlandı e-postaları olay anında `after()` ile gönderilir; cron yedek + yeniden deneme (15 dk × deneme, en çok 5). İşler `FOR UPDATE SKIP LOCKED` + 10 dk kira ile alınır. Daha sık çalıştırma gerekirse GitHub Actions zamanlanmış iş ücretsiz alternatif.
+- Abonelikten çıkma: imzalı, süresiz bağlantı → onay sayfası (`/abonelik`, GET hiçbir şeyi değiştirmez) + RFC 8058 tek tık `POST /api/abonelik` (`List-Unsubscribe` başlığı). Bekleyen ilgili işler iptal edilir, `consent_withdrawn` olayı yazılır. `lead_stage` değiştirilmez (huni konumu korunur).
+- Onboarding `/mentorluk/baslangic`: hedef, deneyim, piyasalar, haftalık süre, uygun zamanlar → `enrollments.onboarding_data`, durum `onboarded`. Sonrasında `BOOKING_URL` (harici takvim) veya e-posta ile planlama.
+- Cron günlük işi 24 saattir bekleyen siparişleri `cancelled` yapar.
+- Test notu: Chrome penceresi arka plandayken sekme dondurulabiliyor (sayfa "Yükleniyor…"da kalır, tıklamalar işlenmez); ekran görüntüsü almak sekmeyi uyandırıyor.
 
 **Kampanya bağlantıları (Instagram):**
 
