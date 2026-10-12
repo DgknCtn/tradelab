@@ -246,6 +246,14 @@ export const lessonProgress = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
 ).enableRLS();
 
+export type BillingInfo = {
+  firstName: string;
+  lastName: string;
+  city: string;
+  address: string;
+  phone?: string;
+};
+
 // ---------------------------------------------------------------------------
 // Mentorluk, sipariş, ödeme, erişim
 // Tutarlar kuruş cinsinden (minor unit) integer tutulur.
@@ -278,6 +286,8 @@ export const orders = pgTable(
     currency: text("currency").notNull(),
     orderStatus: orderStatus("order_status").notNull().default("pending"),
     idempotencyKey: text("idempotency_key").notNull().unique(),
+    /** Fatura için asgari bilgiler (ad, soyad, şehir, adres). Kart verisi değil. */
+    billing: jsonb("billing").$type<BillingInfo>(),
     ...timestamps,
   },
   (t) => [index("orders_user_idx").on(t.userId)],
@@ -291,7 +301,10 @@ export const payments = pgTable(
       .notNull()
       .references(() => orders.id, { onDelete: "restrict" }),
     provider: text("provider").notNull(), // "iyzico"
-    providerReference: text("provider_reference").unique(), // sağlayıcı ödeme/token ID
+    providerReference: text("provider_reference").unique(), // ödeme formu token'ı
+    providerPaymentId: text("provider_payment_id"), // sağlayıcının ödeme ID'si (iade için)
+    redirectUrl: text("redirect_url"), // sağlayıcının ödeme sayfası (çift gönderimde tekrar kullanılır)
+    failureReason: text("failure_reason"),
     paymentStatus: paymentStatus("payment_status").notNull().default("initiated"),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
     ...timestamps,

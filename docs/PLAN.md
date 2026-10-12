@@ -1,14 +1,15 @@
 # TradeLab — MVP Uygulama Planı
 
-## Durum (2026-10-12, M2 sonrası)
+## Durum (2026-10-12, M3 sonrası)
 
-| Aşama                             | Durum         | Not                                                                              |
-| --------------------------------- | ------------- | -------------------------------------------------------------------------------- |
-| M0 — İskelet                      | ✅ Tamamlandı | Next.js 16 + Drizzle + Sentry + CI; şema ve seed Supabase'e uygulandı            |
-| M1 — Landing + Kayıt + Analitik   | ✅ Tamamlandı | Uçtan uca test edildi (UTM → kayıt → magic link → giriş → olaylar/izinler DB'de) |
-| M2 — Mini kurs                    | ✅ Tamamlandı | 6 ders tamamlanınca course_completed üretildiği uçtan uca test edildi            |
-| M3 — Mentorluk + Checkout + Ödeme | ⏭️ Sıradaki   | Program kapsamı/fiyatı ve iyzico hesabı bekleniyor                               |
-| M4–M6                             | ⏳ Bekliyor   |                                                                                  |
+| Aşama                             | Durum          | Not                                                                                 |
+| --------------------------------- | -------------- | ----------------------------------------------------------------------------------- |
+| M0 — İskelet                      | ✅ Tamamlandı  | Next.js 16 + Drizzle + Sentry + CI; şema ve seed Supabase'e uygulandı               |
+| M1 — Landing + Kayıt + Analitik   | ✅ Tamamlandı  | Uçtan uca test edildi (UTM → kayıt → magic link → giriş → olaylar/izinler DB'de)    |
+| M2 — Mini kurs                    | ✅ Tamamlandı  | 6 ders tamamlanınca course_completed üretildiği uçtan uca test edildi               |
+| M3 — Mentorluk + Checkout + Ödeme | 🟡 Kodda tamam | Sahte sağlayıcıyla uçtan uca test edildi; **iyzico sandbox testi anahtar bekliyor** |
+| M4 — Onboarding + E-posta         | ⏭️ Sıradaki    | `order_confirmation` e-posta işleri kuyruğa yazılıyor, gönderici M4'te              |
+| M5–M6                             | ⏳ Bekliyor    |                                                                                     |
 
 **Plandan sapmalar / alınan kararlar**
 
@@ -36,6 +37,14 @@
 - "Başladı" kaydı render'da değil, ders açıldığında istemciden (`startLesson`) yazılır — prefetch ilerleme üretmesin.
 - `lead_stage` yalnız ileri gider (`src/server/leads/stage.ts`).
 - Dev ortamı notu: Scribe gibi `<html>`'e öznitelik ekleyen tarayıcı eklentileri, dev modunda dinamik rotalarda sonsuz yeniden yüklemeye yol açıyor (Next dev HMR davranışı). Üretimde sorun yok; test için eklentisiz profil veya `next build && next start` kullanın.
+
+- Ödeme: `PaymentProvider` arayüzü (`src/server/payments/`). iyzico Checkout Form + IYZWSv2 imza; webhook `X-IYZ-SIGNATURE-V3` doğrulaması (formüller docs.iyzico.com ile karşılaştırıldı). iyzico anahtarı yoksa geliştirmede **sahte sağlayıcı** (HMAC imzalı token, `/checkout/sahte-odeme`); üretimde yalnız `ALLOW_FAKE_PAYMENTS=1` ile yerel test için açılır, Vercel production'da asla.
+- Ödeme sonucu yalnız sağlayıcı sorgusuyla (`retrieve`) kabul edilir; tutar/para birimi siparişle eşleşmezse başarısız sayılır. Idempotency: `payments` satırı yalnız `initiated` iken güncellenir → aynı bildirim N kez gelse de tek enrollment (test edildi: 3× webhook + callback tekrarı).
+- Checkout giriş ister; `?sonra=` ile giriş/kayıt sonrası checkout'a dönülür (yalnız site içi yol kabul edilir).
+- TCKN toplanmıyor; iyzico zorunlu alanına dokümandaki varsayılan `11111111111` gönderiliyor. E-arşiv fatura gereksinimi muhasebeci/hukuk ile netleşmeli.
+- Program fiyatı/yayın durumu `mentorship_programs`'tan; fiyat 0 veya taslaksa satış sayfası "hazırlanıyor" gösterir. Metinler `src/content/mentorship.ts`.
+- İade: `refundOrder()` servis fonksiyonu hazır (iyzico Refund V2, tek kalem sepet) ama UI M5 admin panelinde; henüz test edilmedi.
+- Bilinen: terk edilen checkout'lar `pending` kalır; M4 cron'unda süresi geçenler `cancelled` yapılabilir.
 
 **Kampanya bağlantıları (Instagram):**
 

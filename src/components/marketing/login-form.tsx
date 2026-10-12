@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { requestLoginLink, type FormState } from "@/server/leads/actions";
 import { FieldError, FormMessage, fieldClass, Honeypot } from "./form-parts";
+import { NextPathField } from "./next-path-field";
 
 const initialState: FormState = { status: "idle" };
 
@@ -33,6 +34,7 @@ export function LoginForm() {
         {error ? <FieldError id="login-email-error">{error}</FieldError> : null}
       </div>
       <Honeypot />
+      <NextPathField />
       <Button type="submit" size="xl" className="w-full" disabled={pending}>
         {pending ? "Gönderiliyor…" : "Giriş bağlantısı gönder"}
       </Button>

@@ -114,6 +114,19 @@ export const LEGAL_DOCS: LegalDoc[] = [
     ],
   },
   {
+    slug: "on-bilgilendirme",
+    title: "Ön Bilgilendirme Formu",
+    summary: "Mesafeli sözleşme kurulmadan önce tüketiciye sunulan bilgiler.",
+    sections: [
+      {
+        heading: "Taslak",
+        paragraphs: [
+          "[Satıcı bilgileri, hizmetin temel nitelikleri, toplam fiyat, ödeme ve ifa bilgileri, cayma hakkı ve kullanılamayacağı durumlar, şikâyet ve itiraz yolları — Mesafeli Sözleşmeler Yönetmeliği m.5'e göre hukuki onayla eklenecek.]",
+        ],
+      },
+    ],
+  },
+  {
     slug: "mesafeli-satis",
     title: "Mesafeli Satış Sözleşmesi",
     summary: "Mentorluk programı satın alımına ilişkin sözleşme.",

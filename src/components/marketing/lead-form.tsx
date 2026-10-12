@@ -7,6 +7,7 @@ import { sendClientEvent } from "@/lib/client-events";
 import { EXPERIENCE_OPTIONS, MARKET_OPTIONS } from "@/lib/validation/lead";
 import { registerLead, type FormState } from "@/server/leads/actions";
 import { FieldError, FormMessage, fieldClass, Honeypot } from "./form-parts";
+import { NextPathField } from "./next-path-field";
 
 const initialState: FormState = { status: "idle" };
 
@@ -128,6 +129,7 @@ export function LeadForm({ submitLabel }: { submitLabel: string }) {
       </div>
 
       <Honeypot />
+      <NextPathField />
 
       <Button type="submit" size="xl" className="w-full" disabled={pending}>
         {pending ? "Gönderiliyor…" : submitLabel}

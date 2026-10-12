@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect, unstable_rethrow } from "next/navigation";
+import { safeNextPath } from "@/lib/validation/checkout";
 import { formDataToObject, leadFormSchema, loginFormSchema } from "@/lib/validation/lead";
 import { track } from "@/server/analytics/track";
 import { signIn } from "@/server/auth";
@@ -35,9 +36,10 @@ async function allowed(): Promise<boolean> {
   return consumeRateLimit(`form-ip:${hashKey(await clientIp())}`, RATE_LIMITS.authPerIp);
 }
 
-async function sendMagicLink(email: string): Promise<FormState> {
+/** `sonra`: giriş sonrası dönülecek site içi yol (ör. checkout); yoksa kurs. */
+async function sendMagicLink(email: string, next?: string): Promise<FormState> {
   try {
-    await signIn("resend", { email, redirectTo: AFTER_LOGIN });
+    await signIn("resend", { email, redirectTo: safeNextPath(next) ?? AFTER_LOGIN });
   } catch (error) {
     unstable_rethrow(error); // başarılı akış redirect fırlatır
     console.error("[auth] giriş bağlantısı gönderilemedi", error);
@@ -81,7 +83,7 @@ async function registerLeadInner(values: Record<string, string>): Promise<FormSt
     });
   }
 
-  return sendMagicLink(parsed.data.email);
+  return sendMagicLink(parsed.data.email, values.sonra);
 }
 
 export async function requestLoginLink(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -92,6 +94,6 @@ export async function requestLoginLink(_prev: FormState, formData: FormData): Pr
   }
   if (parsed.data.website) redirect(VERIFY_PAGE);
   if (!(await allowed())) return { ...TOO_MANY, values };
-  const result = await sendMagicLink(parsed.data.email);
+  const result = await sendMagicLink(parsed.data.email, values.sonra);
   return { ...result, values };
 }

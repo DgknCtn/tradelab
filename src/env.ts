@@ -16,6 +16,10 @@ const serverSchema = z.object({
   // Bunny Stream (opsiyonel): tanımlıysa "bunny:<video-id>" dersleri imzalı URL ile oynatılır.
   BUNNY_STREAM_LIBRARY_ID: optional(z.string().regex(/^\d+$/)),
   BUNNY_STREAM_TOKEN_KEY: optional(z.string().min(8)),
+  // iyzico: ikisi de yoksa geliştirmede sahte ödeme sağlayıcısı kullanılır.
+  IYZICO_API_KEY: optional(z.string().min(8)),
+  IYZICO_SECRET_KEY: optional(z.string().min(8)),
+  IYZICO_BASE_URL: optional(z.url()),
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
 });
 

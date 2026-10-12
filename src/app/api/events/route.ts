@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { track } from "@/server/analytics/track";
+import { auth } from "@/server/auth";
+import { advanceLeadStage } from "@/server/leads/stage";
 import { consumeRateLimit, RATE_LIMITS } from "@/server/rate-limit";
 import { clientIp, hashKey, trackingContext } from "@/server/request-context";
 
 /** İstemciden yalnız bu olaylar kabul edilir; diğerleri sunucuda üretilir. */
-const CLIENT_EVENTS = ["landing_page_view", "lead_form_started"] as const;
+const CLIENT_EVENTS = ["landing_page_view", "lead_form_started", "mentorship_page_viewed"] as const;
 
 const bodySchema = z.object({
   name: z.enum(CLIENT_EVENTS),
@@ -28,8 +30,14 @@ export async function POST(request: NextRequest) {
   }
 
   const ctx = await trackingContext();
+  // Giriş yapmış kullanıcının olayları hesabına bağlanır (huni: lead → müşteri).
+  const userId = (await auth())?.user?.id ?? null;
+  if (userId && body.name === "mentorship_page_viewed") {
+    await advanceLeadStage(userId, "mentorship_viewed");
+  }
   await track({
     name: body.name,
+    userId,
     anonymousId: ctx.anonymousId,
     attribution: ctx.attribution,
     properties: body.path ? { path: body.path } : undefined,
