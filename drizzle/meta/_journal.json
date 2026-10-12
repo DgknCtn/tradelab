@@ -15,6 +15,13 @@
       "when": 1791748217199,
       "tag": "0001_enable_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791788867904,
+      "tag": "0002_rate_limits",
+      "breakpoints": true
     }
   ]
 }

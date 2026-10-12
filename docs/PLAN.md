@@ -1,12 +1,13 @@
 # TradeLab — MVP Uygulama Planı
 
-## Durum (2026-10-11)
+## Durum (2026-10-12)
 
-| Aşama                           | Durum         | Not                                                                   |
-| ------------------------------- | ------------- | --------------------------------------------------------------------- |
-| M0 — İskelet                    | ✅ Tamamlandı | Next.js 16 + Drizzle + Sentry + CI; şema ve seed Supabase'e uygulandı |
-| M1 — Landing + Kayıt + Analitik | ⏭️ Sıradaki   | Resend API anahtarı `.env`'de hazır                                   |
-| M2–M6                           | ⏳ Bekliyor   |                                                                       |
+| Aşama                           | Durum         | Not                                                                              |
+| ------------------------------- | ------------- | -------------------------------------------------------------------------------- |
+| M0 — İskelet                    | ✅ Tamamlandı | Next.js 16 + Drizzle + Sentry + CI; şema ve seed Supabase'e uygulandı            |
+| M1 — Landing + Kayıt + Analitik | ✅ Tamamlandı | Uçtan uca test edildi (UTM → kayıt → magic link → giriş → olaylar/izinler DB'de) |
+| M2 — Mini kurs                  | ⏭️ Sıradaki   | `/kurs` şimdilik yer tutucu (oturum korumalı ders listesi)                       |
+| M3–M6                           | ⏳ Bekliyor   |                                                                                  |
 
 **Plandan sapmalar / alınan kararlar**
 
@@ -17,6 +18,26 @@
 - Admin e-postası: `ADMIN_EMAIL` (seed ile admin rolü verilir).
 - Node.js: yerelde 20.17 kurulu; 22 LTS'e geçilmesi önerildi (shadcn ≥ 20.18.1 istiyor). CI Node 22 kullanıyor.
 - Sentry v11: `withSentryConfig` → `@sentry/nextjs/config`; KVKK için `dataCollection` kısıtlı (`src/lib/sentry-options.ts`).
+
+- Tasarım yönü **A · "Defter"** seçildi: kâğıt zemin `#faf7f2`, mürekkep `#1f2a37`, koyu yeşil vurgu `#1f5f4a`; başlıklar Fraunces (serif), metin Inter. Token'lar `src/app/globals.css`'te.
+- Landing ve yasal metinler kodda değil `src/content/` altında; `[KÖŞELİ PARANTEZ]` alanlar (kurucu biyografisi, şirket unvanı vb.) yayından önce doldurulmalı.
+- Hesap yalnızca kayıt formuyla açılır (izin kayıtlarıyla birlikte). Giriş sayfasına bilinmeyen e-posta gelirse kullanıcı oluşturulmaz (`/giris?durum=kayit-yok`).
+- Magic link 1 saat geçerli. Gönderim limiti Auth.js `signIn` callback'inde (e-posta başına 3/15 dk, IP başına 10/15 dk), çünkü `/api/auth/signin/resend` doğrudan da çağrılabilir. Sayaçlar `rate_limits` tablosunda, anahtarlar tuzlanmış hash.
+- `email_verified` olayı = e-postadaki bağlantıya ilk tıklama (`lead_stage` `new` → `email_verified`).
+- İstemciden yalnız `landing_page_view` ve `lead_form_started` kabul edilir (`/api/events`); diğer olaylar sunucuda üretilir.
+- Çerezler: `tl_ft` (ilk temas UTM, 90 gün), `tl_aid` (anonim kimlik). **Çerez onayı banner'ı gerekip gerekmediği hukuki değerlendirmede netleşmeli.**
+- Next.js 16 + Auth.js: oturum okuyan kod `await connection()` ile başlamalı (Auth.js prerender'da `crypto` kullanıyor) — `src/server/auth/guards.ts`.
+- Bilinen risk: kurumsal e-posta tarayıcıları (Outlook Safe Links) bağlantıyı önceden açıp tek kullanımlık token'ı harcayabilir. Şikâyet gelirse "Girişi onayla" ara sayfası eklenecek.
+
+**Kampanya bağlantıları (Instagram):**
+
+| Yer          | Bağlantı                                                               |
+| ------------ | ---------------------------------------------------------------------- |
+| Profil (bio) | `/?utm_source=instagram&utm_medium=bio`                                |
+| Story        | `/?utm_source=instagram&utm_medium=story&utm_campaign=<kampanya>`      |
+| Reels        | `/?utm_source=instagram&utm_medium=reels&utm_content=<icerik-etiketi>` |
+
+UTM yoksa ve referrer `instagram.com` ise kaynak yine `instagram` sayılır.
 
 **Yayından önce gerekenler:** alan adı (Resend + Vercel), Vercel hesabı, Sentry hesabı (opsiyonel), iyzico üye işyeri başvurusu, yasal metinlerin uzman onayı.
 

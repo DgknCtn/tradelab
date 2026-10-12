@@ -387,3 +387,13 @@ export const analyticsEvents = pgTable(
     index("analytics_events_user_idx").on(t.userId),
   ],
 ).enableRLS();
+
+/**
+ * Sabit pencereli hız sınırlama sayaçları (ör. magic link gönderimi).
+ * Anahtar ham IP/e-posta değil, AUTH_SECRET ile tuzlanmış özettir.
+ */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+}).enableRLS();

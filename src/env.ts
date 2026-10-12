@@ -10,6 +10,8 @@ const serverSchema = z.object({
   DIRECT_URL: optional(z.url({ protocol: /^postgres(ql)?$/ })),
   AUTH_SECRET: optional(z.string().min(32)),
   ADMIN_EMAIL: optional(z.email()),
+  RESEND_API_KEY: optional(z.string().startsWith("re_")),
+  EMAIL_FROM: z.string().default("TradeLab <onboarding@resend.dev>"),
   SENTRY_DSN: optional(z.url()),
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
 });
