@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { serverEnv } from "@/env";
+import { appSecret } from "@/env";
 import { withdrawCommunication } from "@/server/consent/withdraw";
 import { verifyUnsubscribe } from "@/server/email/unsubscribe";
 
@@ -9,7 +9,7 @@ function params(request: NextRequest) {
 
 /** RFC 8058 tek tık abonelikten çıkma (e-posta istemcisinin List-Unsubscribe-Post isteği). */
 export async function POST(request: NextRequest) {
-  const v = verifyUnsubscribe(serverEnv().AUTH_SECRET ?? "dev-secret", params(request));
+  const v = verifyUnsubscribe(appSecret(), params(request));
   if (!v) return new NextResponse(null, { status: 400 });
   await withdrawCommunication(v.userId, v.scope, "list_unsubscribe");
   return new NextResponse(null, { status: 200 });

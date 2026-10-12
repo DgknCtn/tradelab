@@ -47,3 +47,15 @@ export function serverEnv(): ServerEnv {
   cached ??= parseServerEnv(process.env);
   return cached;
 }
+
+/**
+ * İmza/özet anahtarı (abonelik bağlantıları, rate limit anahtarları, sahte ödeme token'ı).
+ * Üretimde AUTH_SECRET zorunludur: tahmin edilebilir bir yedek değer imzaların
+ * taklit edilmesine izin verir. Derleme sırasında değil, kullanım anında kontrol edilir.
+ */
+export function appSecret(): string {
+  const env = serverEnv();
+  if (env.AUTH_SECRET) return env.AUTH_SECRET;
+  if (env.NODE_ENV === "production") throw new Error("AUTH_SECRET tanımlı değil");
+  return "dev-secret-not-for-production";
+}

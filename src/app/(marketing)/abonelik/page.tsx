@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { serverEnv } from "@/env";
+import { appSecret } from "@/env";
 import { withdrawCommunication } from "@/server/consent/withdraw";
 import { verifyUnsubscribe, type UnsubscribeScope } from "@/server/email/unsubscribe";
 
@@ -28,7 +28,7 @@ async function confirm(formData: FormData) {
   const p = Object.fromEntries(
     ["u", "s", "t"].map((k) => [k, formData.get(k)?.toString()]),
   ) as Record<string, string | undefined>;
-  const v = verifyUnsubscribe(serverEnv().AUTH_SECRET ?? "dev-secret", p);
+  const v = verifyUnsubscribe(appSecret(), p);
   if (!v) redirect("/abonelik?durum=gecersiz");
   await withdrawCommunication(v.userId, v.scope, "unsubscribe_link");
   redirect(`/abonelik?durum=tamam&s=${v.scope}`);
@@ -60,7 +60,7 @@ async function Unsubscribe({ searchParams }: { searchParams: Search }) {
     );
   }
 
-  const v = verifyUnsubscribe(serverEnv().AUTH_SECRET ?? "dev-secret", {
+  const v = verifyUnsubscribe(appSecret(), {
     u: str("u"),
     s: str("s"),
     t: str("t"),

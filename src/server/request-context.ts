@@ -1,15 +1,12 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { serverEnv } from "@/env";
+import { appSecret } from "@/env";
 import { ANONYMOUS_ID_COOKIE, ATTRIBUTION_COOKIE, deserializeAttribution } from "@/lib/utm";
 
 /** Ham değer saklamadan karşılaştırılabilir anahtar üretir (IP, e-posta). */
 export function hashKey(value: string): string {
-  return createHash("sha256")
-    .update(`${serverEnv().AUTH_SECRET ?? "dev"}:${value}`)
-    .digest("hex")
-    .slice(0, 32);
+  return createHash("sha256").update(`${appSecret()}:${value}`).digest("hex").slice(0, 32);
 }
 
 export async function clientIp(): Promise<string> {

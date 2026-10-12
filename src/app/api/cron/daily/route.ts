@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { serverEnv } from "@/env";
-import { expireStaleOrders, processDueEmails } from "@/server/email/jobs";
+import { expireStaleOrders, processDueEmails, purgeExpiredRecords } from "@/server/email/jobs";
 
 /**
  * Günlük bakım (Vercel Cron, Hobby planında günde bir kez):
- * zamanı gelen e-postalar + başarısız gönderimlerin tekrarı + terk edilmiş siparişler.
+ * zamanı gelen e-postalar + başarısız gönderimlerin tekrarı + terk edilmiş siparişler + tablo bakımı.
  * Anlık e-postalar (sipariş onayı, kurs tamamlandı) olay anında gönderilir; bu yalnız yedek.
  *
  * Geliştirmede zaman simülasyonu: /api/cron/daily?now=2026-10-20T09:00:00Z
@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
     if (r.claimed < 50) break;
   }
   const expiredOrders = await expireStaleOrders(now);
+  const purged = await purgeExpiredRecords(now);
 
-  return NextResponse.json({ now: now.toISOString(), emails: totals, expiredOrders });
+  return NextResponse.json({ now: now.toISOString(), emails: totals, expiredOrders, purged });
 }

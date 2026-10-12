@@ -1,6 +1,6 @@
 import "server-only";
 import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
-import { serverEnv } from "@/env";
+import { appSecret, serverEnv } from "@/env";
 import { computeCourseProgress } from "@/lib/course/progress";
 import { getDefaultCourseSlug, getPublishedCourse, getUserProgress } from "@/server/course/queries";
 import { db, schema } from "@/server/db";
@@ -164,7 +164,7 @@ async function processJob(job: Job): Promise<JobResult> {
       return "cancelled";
     }
 
-    const secret = env.AUTH_SECRET ?? "dev-secret";
+    const secret = appSecret();
     const courseUrl = r.course ? `${appUrl}/kurs/${r.course.slug}` : `${appUrl}/kurs`;
     const ctx: EmailContext = {
       appUrl,
@@ -259,4 +259,17 @@ export async function expireStaleOrders(now = new Date()) {
     )
     .returning({ id: schema.orders.id });
   return rows.length;
+}
+
+/** Tablo bakımı: süresi geçmiş rate limit sayaçları ve kullanılmamış giriş token'ları. */
+export async function purgeExpiredRecords(now = new Date()) {
+  const limits = await db
+    .delete(schema.rateLimits)
+    .where(lt(schema.rateLimits.windowStart, new Date(now.getTime() - 24 * HOUR)))
+    .returning({ key: schema.rateLimits.key });
+  const tokens = await db
+    .delete(schema.verificationTokens)
+    .where(lt(schema.verificationTokens.expires, now))
+    .returning({ token: schema.verificationTokens.token });
+  return { rateLimits: limits.length, verificationTokens: tokens.length };
 }

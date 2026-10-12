@@ -1,5 +1,5 @@
 import "server-only";
-import { serverEnv } from "@/env";
+import { appSecret, serverEnv } from "@/env";
 import { FakeProvider } from "./fake";
 import { IYZICO_SANDBOX_URL, IyzicoProvider } from "./iyzico";
 import type { PaymentProvider } from "./provider";
@@ -29,7 +29,7 @@ export function getPaymentProvider(): PaymentProvider {
       baseUrl: env.IYZICO_BASE_URL ?? IYZICO_SANDBOX_URL,
     });
   } else if (fakeAllowed(env.NODE_ENV)) {
-    cached = new FakeProvider(env.AUTH_SECRET ?? "dev-secret", env.NEXT_PUBLIC_APP_URL);
+    cached = new FakeProvider(appSecret(), env.NEXT_PUBLIC_APP_URL);
   } else {
     throw new Error("Ödeme sağlayıcısı yapılandırılmamış (IYZICO_API_KEY / IYZICO_SECRET_KEY)");
   }
