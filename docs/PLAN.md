@@ -1,6 +1,6 @@
 # TradeLab — MVP Uygulama Planı
 
-## Durum (2026-10-12, M4 sonrası)
+## Durum (2026-10-12, M5 sonrası)
 
 | Aşama                             | Durum          | Not                                                                                 |
 | --------------------------------- | -------------- | ----------------------------------------------------------------------------------- |
@@ -52,6 +52,12 @@
 - Onboarding `/mentorluk/baslangic`: hedef, deneyim, piyasalar, haftalık süre, uygun zamanlar → `enrollments.onboarding_data`, durum `onboarded`. Sonrasında `BOOKING_URL` (harici takvim) veya e-posta ile planlama.
 - Cron günlük işi 24 saattir bekleyen siparişleri `cancelled` yapar.
 - Test notu: Chrome penceresi arka plandayken sekme dondurulabiliyor (sayfa "Yükleniyor…"da kalır, tıklamalar işlenmez); ekran görüntüsü almak sekmeyi uyandırıyor.
+
+- Yönetim paneli `/admin` (yalnız `role=admin`; her sayfa ve işlem ayrıca `requireAdmin`). Admin hesabı seed'deki `ADMIN_EMAIL`; giriş normal magic link ile.
+- İçerik değişiklikleri `updateTag` ile kurs/program önbelleğini anında geçersiz kılar. Ders silinmez, "Arşiv" yapılır (ilerleme kayıtları korunur). YouTube bağlantısı yapıştırılabilir (`youtube:ID`'ye çevrilir).
+- Fiyat formda TL yazılır ("7.500", "7500,50"); yayındaki programın fiyatı 0 olamaz. Fiyat değişikliği mevcut siparişleri etkilemez.
+- KVKK silme = anonimleştirme: e-posta/ad/profil/oturum/onboarding silinir; sipariş-fatura kayıtları yasal saklama için, izin kayıtları ispat için kişisel veri olmadan kalır. Dışa aktarma JSON; her iki işlem `data_requests`'e yazılır. Saklama süreleri hukuki onayla netleşmeli.
+- Yönetim formları gönderim sonrası sıfırlanmaz (uzun ders metni kaybolmaz). Kapsam/SSS gibi uzun pazarlama metinleri hâlâ `src/content/` dosyalarında (panelden düzenlenmiyor).
 
 **Kampanya bağlantıları (Instagram):**
 
