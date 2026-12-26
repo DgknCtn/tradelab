@@ -24,6 +24,12 @@ describe("parseServerEnv", () => {
     expect(env.SENTRY_DSN).toBeUndefined();
   });
 
+  it("EMAIL_FROM değerini saran tırnakları temizler", () => {
+    const from = (v: string) => parseServerEnv({ ...valid, EMAIL_FROM: v }).EMAIL_FROM;
+    expect(from('"TradeLab <a@b.com>" ')).toBe("TradeLab <a@b.com>");
+    expect(from('"Trade, Lab" <a@b.com>')).toBe('"Trade, Lab" <a@b.com>');
+  });
+
   it("kısa AUTH_SECRET değerini reddeder", () => {
     expect(() => parseServerEnv({ ...valid, AUTH_SECRET: "kisa" })).toThrow(/AUTH_SECRET/);
   });

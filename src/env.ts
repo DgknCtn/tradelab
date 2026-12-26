@@ -12,7 +12,16 @@ const serverSchema = z.object({
   AUTH_SECRET: optional(z.string().min(32)),
   ADMIN_EMAIL: optional(z.email()),
   RESEND_API_KEY: optional(z.string().startsWith("re_")),
-  EMAIL_FROM: z.string().default("TradeLab <onboarding@resend.dev>"),
+  // .env'deki tırnaklar barındırma paneline kopyalanırsa değerin parçası olur; Resend reddeder.
+  EMAIL_FROM: z
+    .string()
+    .transform((v) =>
+      v
+        .trim()
+        .replace(/^(["'])(.*)\1$/, "$2")
+        .trim(),
+    )
+    .default("TradeLab <onboarding@resend.dev>"),
   SENTRY_DSN: optional(z.url()),
   // Bunny Stream (opsiyonel): tanımlıysa "bunny:<video-id>" dersleri imzalı URL ile oynatılır.
   BUNNY_STREAM_LIBRARY_ID: optional(z.string().regex(/^\d+$/)),
