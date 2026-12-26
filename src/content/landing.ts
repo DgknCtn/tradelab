@@ -6,12 +6,35 @@
 
 export const hero = {
   eyebrow: "Ücretsiz mini kurs · 6 ders",
-  title: "Rastgele işlemler yerine sistematik bir yaklaşım öğren.",
+  title: "İşleme girmeden önce planını yaz.",
   description:
-    "Strateji tanımlama, risk yönetimi ve işlem günlüğü üzerine Türkçe, adım adım bir başlangıç kursu. Kazanç vaadi yok; bir çalışma yöntemi var.",
+    "Strateji, risk yönetimi ve işlem günlüğü üzerine Türkçe, adım adım bir mini kurs. Kazanç vaadi yok; rastgele denemelerin yerine koyacağın bir çalışma yöntemi var.",
   primaryCta: "Ücretsiz Mini Kursa Katıl",
   secondaryCta: "Mentorluk Programını İncele",
-  facts: ["E-posta ile ücretsiz kayıt", "Kendi hızında ilerle", "Ödeme bilgisi istenmez"],
+  facts: ["Kart bilgisi istenmez", "Şifre yok, e-postayla giriş", "Kendi hızında ilerle"],
+};
+
+/** Hero'daki örnek yaprak: gerçek bir işlem değil, şematik bir plan. */
+export const planSheet = {
+  title: "İşlem planı",
+  rows: [
+    { label: "Giriş", value: "Direnç üstünde kapanış" },
+    { label: "Geçersizlik", value: "Kapanış tekrar altına inerse" },
+    { label: "Çıkış", value: "Önceki tepe bölgesi" },
+    { label: "Risk", value: "Hesabın en fazla %1'i" },
+  ],
+  note: "önce bunu yaz, sonra işleme gir",
+  caption: "Şematik örnek; gerçek bir işlem ya da öneri değildir.",
+};
+
+export const signup = {
+  title: "Ücretsiz mini kursa katıl",
+  description: "Kayıt bir dakikadan kısa sürer.",
+  steps: [
+    { title: "E-postanı yaz", body: "Yalnız e-posta adresin yeterli." },
+    { title: "Bağlantıya dokun", body: "Sana tek kullanımlık bir giriş bağlantısı gönderiyoruz." },
+    { title: "İlk derse başla", body: "Kaldığın yeri hatırlarız; istediğin zaman dönersin." },
+  ],
 };
 
 export const curriculum = {
@@ -101,7 +124,7 @@ export const faq = [
   },
   {
     q: "Hangi piyasalara odaklanıyorsunuz?",
-    a: "Kursta anlatılan ilkeler (işlem planı, risk yönetimi, işlem günlüğü) piyasadan bağımsızdır. Kayıt sırasında ilgilendiğin piyasayı seçersen içerik önerilerini buna göre düzenleriz.",
+    a: "Kursta anlatılan ilkeler (işlem planı, risk yönetimi, işlem günlüğü) piyasadan bağımsızdır. İlgilendiğin piyasayı belirtirsen yeni içerikleri planlarken bunu dikkate alırız.",
   },
   {
     q: "Al-sat sinyali veya yatırım tavsiyesi veriyor musunuz?",

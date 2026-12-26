@@ -1,14 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/marketing/login-form";
 import { LoginNotice } from "@/components/marketing/login-notice";
+import { safeNextPath } from "@/lib/validation/checkout";
+import { getCurrentUser } from "@/server/auth/guards";
 
 export const metadata: Metadata = { title: "Giriş", robots: { index: false } };
 
-export default function LoginPage() {
+/** Oturumu açık kullanıcı giriş formunu görmez; gitmek istediği sayfaya geçer. */
+async function RedirectSignedIn({
+  searchParams,
+}: {
+  searchParams: PageProps<"/giris">["searchParams"];
+}) {
+  const [{ sonra }, user] = await Promise.all([searchParams, getCurrentUser()]);
+  if (user) redirect(safeNextPath(typeof sonra === "string" ? sonra : null) ?? "/kurs");
+  return null;
+}
+
+export default function LoginPage({ searchParams }: PageProps<"/giris">) {
   return (
     <>
+      <Suspense>
+        <RedirectSignedIn searchParams={searchParams} />
+      </Suspense>
       <Suspense>
         <LoginNotice />
       </Suspense>

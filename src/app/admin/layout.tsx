@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NavLink } from "@/components/marketing/nav-link";
 
 export const metadata: Metadata = {
   title: { default: "Yönetim", template: "%s · Yönetim · TradeLab" },
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 
 const NAV = [
   { href: "/admin", label: "Panel" },
-  { href: "/admin/leadler", label: "Leadler" },
+  { href: "/admin/leadler", label: "Kullanıcılar" },
   { href: "/admin/kurslar", label: "Kurslar" },
   { href: "/admin/program", label: "Program" },
   { href: "/admin/siparisler", label: "Siparişler" },
@@ -19,16 +20,24 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
       <header className="border-border bg-card border-b">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3">
           <Link href="/admin" className="font-heading text-lg font-semibold">
             TradeLab{" "}
             <span className="text-muted-foreground font-sans text-sm font-normal">yönetim</span>
           </Link>
-          <nav aria-label="Yönetim menüsü" className="flex flex-1 flex-wrap gap-1 text-sm">
+          <nav
+            aria-label="Yönetim menüsü"
+            className="order-last -mx-3 flex w-full gap-1 overflow-x-auto text-sm md:order-none md:mx-0 md:w-auto md:flex-1"
+          >
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="hover:bg-muted rounded-md px-3 py-2">
+              <NavLink
+                key={n.href}
+                href={n.href}
+                exact={n.href === "/admin"}
+                className="hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground inline-flex min-h-10 shrink-0 items-center rounded-md px-3 aria-[current=page]:font-semibold"
+              >
                 {n.label}
-              </Link>
+              </NavLink>
             ))}
           </nav>
           <Link href="/" className="text-muted-foreground hover:text-foreground text-sm">

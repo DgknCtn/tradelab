@@ -19,7 +19,7 @@ export async function submitOnboarding(
   _prev: OnboardingState,
   formData: FormData,
 ): Promise<OnboardingState> {
-  const user = await requireUser();
+  const user = await requireUser("/mentorluk/baslangic");
   const enrollment = await db.query.enrollments.findFirst({
     where: and(
       eq(schema.enrollments.userId, user.id),

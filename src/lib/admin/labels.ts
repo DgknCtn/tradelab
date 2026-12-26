@@ -1,4 +1,20 @@
 /** Yönetim panelinde gösterilen Türkçe etiketler. */
+import { EXPERIENCE_OPTIONS, MARKET_OPTIONS } from "@/lib/validation/lead";
+import { AVAILABILITY, EXPERIENCE_DURATION, WEEKLY_HOURS } from "@/lib/validation/onboarding";
+
+const byValue = (options: readonly { value: string; label: string }[]): Record<string, string> =>
+  Object.fromEntries(options.map((o) => [o.value, o.label]));
+
+export const MARKET_LABELS = byValue(MARKET_OPTIONS);
+export const EXPERIENCE_LABELS = byValue(EXPERIENCE_OPTIONS);
+
+/** Onboarding formundaki seçim değerleri → etiket. */
+export const ONBOARDING_VALUE_LABELS: Record<string, Record<string, string>> = {
+  markets: MARKET_LABELS,
+  experience: byValue(EXPERIENCE_DURATION),
+  weeklyHours: byValue(WEEKLY_HOURS),
+  availability: byValue(AVAILABILITY),
+};
 
 export const STAGE_LABELS: Record<string, string> = {
   new: "Yeni kayıt",
@@ -6,9 +22,9 @@ export const STAGE_LABELS: Record<string, string> = {
   course_started: "Kursa başladı",
   course_completed: "Kursu tamamladı",
   mentorship_viewed: "Mentorluğu inceledi",
-  checkout_started: "Checkout başlattı",
+  checkout_started: "Ödemeye geçti",
   customer: "Müşteri",
-  onboarded: "Onboarding tamam",
+  onboarded: "Başlangıç formu tamam",
   refunded: "İade",
   consent_withdrawn: "İzni geri çekti",
 };
@@ -32,7 +48,7 @@ export const CONSENT_LABELS: Record<string, string> = {
 
 export const ENROLLMENT_LABELS: Record<string, string> = {
   active: "Aktif",
-  onboarded: "Onboarding tamam",
+  onboarded: "Başlangıç formu tamam",
   completed: "Tamamlandı",
   revoked: "Erişim kapatıldı",
 };
@@ -45,4 +61,13 @@ export const ONBOARDING_LABELS: Record<string, string> = {
   weeklyHours: "Haftalık süre",
   availability: "Uygun zamanlar",
   submittedAt: "Gönderim",
+};
+
+export const EMAIL_LABELS: Record<string, string> = {
+  order_confirmation: "Sipariş onayı",
+  course_completed: "Kurs tamamlandı",
+  course_day1: "Kurs kullanımı (1. gün)",
+  course_day3: "Öğrenme notu (3. gün)",
+  course_reminder: "Kurs hatırlatması",
+  mentorship_followup: "Mentorluk takibi",
 };

@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { eq } from "drizzle-orm";
+import { safeNextPath } from "@/lib/validation/checkout";
 import { db, schema } from "@/server/db";
 import { auth } from "./index";
 
@@ -28,14 +29,21 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   return { id: user.id, email: user.email, name: user.name, role: user.role };
 }
 
-export async function requireUser(): Promise<CurrentUser> {
+/** Giriş sonrası `returnTo` sayfasına dönen giriş adresi (yalnız site içi yol). */
+export function loginPath(returnTo?: string): string {
+  const next = safeNextPath(returnTo);
+  return next ? `/giris?sonra=${encodeURIComponent(next)}` : "/giris";
+}
+
+/** Oturum yoksa girişe yönlendirir; `returnTo` verilirse giriş sonrası oraya dönülür. */
+export async function requireUser(returnTo?: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/giris");
+  if (!user) redirect(loginPath(returnTo));
   return user;
 }
 
 export async function requireAdmin(): Promise<CurrentUser> {
-  const user = await requireUser();
+  const user = await requireUser("/admin");
   if (user.role !== "admin") redirect("/");
   return user;
 }

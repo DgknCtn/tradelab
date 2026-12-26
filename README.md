@@ -22,18 +22,18 @@ npm run dev            # http://localhost:3000
 
 ## Komutlar
 
-| Komut                 | Açıklama                                             |
-| --------------------- | ---------------------------------------------------- |
-| `npm run dev`         | Geliştirme sunucusu                                  |
-| `npm run build`       | Production build                                     |
-| `npm run typecheck`   | Route tiplerini üretir ve TypeScript kontrolü        |
-| `npm run lint`        | ESLint                                               |
-| `npm run format`      | Prettier ile biçimlendirme                           |
-| `npm test`            | Vitest birim testleri                                |
-| `npm run db:generate` | Şema değişikliğinden yeni migration üretir           |
-| `npm run db:migrate`  | Bekleyen migration'ları uygular                      |
-| `npm run db:studio`   | Drizzle Studio (veritabanı arayüzü)                  |
-| `npm run db:seed`     | Geliştirme verisini yükler (tekrar çalıştırılabilir) |
+| Komut                 | Açıklama                                                   |
+| --------------------- | ---------------------------------------------------------- |
+| `npm run dev`         | Geliştirme sunucusu                                        |
+| `npm run build`       | Production build                                           |
+| `npm run typecheck`   | Route tiplerini üretir ve TypeScript kontrolü              |
+| `npm run lint`        | ESLint                                                     |
+| `npm run format`      | Prettier ile biçimlendirme                                 |
+| `npm test`            | Vitest birim testleri                                      |
+| `npm run db:generate` | Şema değişikliğinden yeni migration üretir                 |
+| `npm run db:migrate`  | Bekleyen migration'ları uygular                            |
+| `npm run db:studio`   | Drizzle Studio (veritabanı arayüzü)                        |
+| `npm run db:seed`     | Eksik kayıtları ve boş dersleri doldurur, içeriğe dokunmaz |
 
 ## Yapı
 
@@ -48,7 +48,7 @@ src/
   env.ts               ortam değişkeni doğrulaması (zod)
   instrumentation*.ts  Sentry (DSN yoksa devre dışı)
 drizzle/               SQL migration'ları
-scripts/seed.ts        geliştirme verisi
+scripts/seed.ts        başlangıç verisi (ders taslakları: seed-content.ts)
 ```
 
 ## Veri modeli notları

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,11 @@ async function Unsubscribe({ searchParams }: { searchParams: Search }) {
       <>
         <h1 className="text-3xl font-semibold">{COPY[scope].done}</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
-          Tercihin kaydedildi. Fikrini değiştirirsen bize yazabilirsin.
+          Tercihin kaydedildi. Fikrini değiştirirsen{" "}
+          <Link href="/hesabim" className="text-foreground underline underline-offset-4">
+            hesabım sayfasından
+          </Link>{" "}
+          yeniden açabilirsin.
         </p>
       </>
     );
@@ -70,8 +75,12 @@ async function Unsubscribe({ searchParams }: { searchParams: Search }) {
       <>
         <h1 className="text-3xl font-semibold">Bağlantı geçersiz</h1>
         <p className="text-muted-foreground mt-3 leading-relaxed">
-          Bu bağlantı eksik ya da bozuk görünüyor. E-postadaki bağlantıyı tekrar açmayı dene veya
-          bize yaz.
+          Bu bağlantı eksik ya da bozuk görünüyor. E-postadaki bağlantıyı tekrar açmayı dene ya da
+          tercihlerini{" "}
+          <Link href="/hesabim" className="text-foreground underline underline-offset-4">
+            hesabım sayfasından
+          </Link>{" "}
+          değiştir.
         </p>
       </>
     );

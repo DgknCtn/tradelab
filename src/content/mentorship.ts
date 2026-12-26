@@ -5,6 +5,8 @@
  * Kural: sonuç/kazanç vaadi yok; kapsam, yöntem ve somut öğrenme çıktıları anlatılır.
  */
 
+import { SITE } from "./site";
+
 export const mentorshipContent = {
   goal: "Kendi işlem planını yazılı, test edilebilir ve tutarlı uygulanabilir hâle getirmen için birebir çalışma.",
   outcomes: [
@@ -62,7 +64,7 @@ export const mentorshipContent = {
     },
     {
       q: "Satın almadan önce soru sorabilir miyim?",
-      a: "Evet. [iletişim e-postası] adresine yazabilirsin.",
+      a: `Evet. ${SITE.contactEmail} adresine yazabilirsin.`,
     },
   ],
 };

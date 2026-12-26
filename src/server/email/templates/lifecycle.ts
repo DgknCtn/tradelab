@@ -57,22 +57,24 @@ export function renderLifecycleEmail(template: EmailTemplate, c: EmailContext): 
   };
   const next = c.nextLesson ?? { title: "Kursa devam et", url: c.courseUrl };
 
+  const lessonCount = c.totalLessons > 0 ? `${c.totalLessons} ders` : "Kısa dersler";
+
   switch (template) {
     case "course_day1":
       return render(
         "Mini kursu nasıl kullanmalısın?",
-        "6 ders, kendi hızında. İlk ders yaklaşık [X] dakika.",
+        `${lessonCount}, kendi hızında.`,
         [
           p(hello(c.name)),
           p(
-            "Mini kurs 6 kısa dersten oluşuyor. Her ders bir soruya odaklanıyor ve bir sonrakinin temelini oluşturuyor. En verimli kullanım için:",
+            "Mini kurs kısa derslerden oluşuyor. Her ders bir soruya odaklanıyor ve bir sonrakinin temelini oluşturuyor. En verimli kullanım için:",
           ),
-          `<ul style="margin:0 0 16px;padding-left:20px"><li>Dersleri sırayla izle; atlamadan ilerlemek daha anlamlı.</li><li>Her dersin sonunda kendi notlarını al.</li><li>Bitirdiğinde "Dersi tamamladım"a dokun; kaldığın yeri hatırlarız.</li></ul>`,
+          `<ul style="margin:0 0 16px;padding-left:20px"><li>Dersleri sırayla ilerlet; her ders bir öncekinin üzerine kuruluyor.</li><li>Her dersin sonunda kendi notlarını al.</li><li>Bitirdiğinde "Dersi tamamladım"a dokun; kaldığın yeri hatırlarız.</li></ul>`,
           btn(next.url, "İlk derse başla"),
         ],
         [
           `${c.name ? `Merhaba ${c.name},` : "Merhaba,"}`,
-          "Mini kurs 6 kısa dersten oluşuyor. Dersleri sırayla izle, notlar al ve bitirdiğinde dersi tamamlandı olarak işaretle.",
+          "Mini kurs kısa derslerden oluşuyor. Dersleri sırayla ilerlet, notlar al ve bitirdiğinde dersi tamamlandı olarak işaretle.",
           `İlk derse başla: ${next.url}`,
         ],
         reminderUnsub,
@@ -131,7 +133,7 @@ export function renderLifecycleEmail(template: EmailTemplate, c: EmailContext): 
         p("Mini kursu tamamladın. Kısa bir özet:"),
         `<ul style="margin:0 0 16px;padding-left:20px"><li>Bir stratejiyi yazılı kurallarla tanımlamak</li><li>Riski işlemden önce belirlemek</li><li>Sonuçları işlem günlüğüyle değerlendirmek</li></ul>`,
         p(
-          "Bir sonraki adım bu çerçeveyi kendi işlem planına uygulamak. Dersleri istediğin zaman tekrar izleyebilirsin.",
+          "Bir sonraki adım bu çerçeveyi kendi işlem planına uygulamak. Derslere istediğin zaman geri dönebilirsin.",
         ),
         btn(c.courseUrl, "Kursa dön"),
       ];

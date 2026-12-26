@@ -7,8 +7,12 @@ export type RateLimitRule = { limit: number; windowSeconds: number };
 export const RATE_LIMITS = {
   /** Aynı e-postaya giriş bağlantısı */
   magicLinkPerEmail: { limit: 3, windowSeconds: 15 * 60 },
-  /** Aynı IP'den kayıt/giriş denemesi */
-  authPerIp: { limit: 10, windowSeconds: 15 * 60 },
+  /**
+   * Aynı IP'den kayıt/giriş denemesi. Mobil operatörler tek IP'yi çok sayıda aboneye
+   * paylaştırır (CGNAT) ve Instagram trafiği ağırlıkla mobildir; e-posta başına sınır
+   * asıl korumadır, bu sınır yalnız toplu denemeyi keser.
+   */
+  authPerIp: { limit: 40, windowSeconds: 15 * 60 },
   /** Aynı IP'den istemci analitik olayı */
   eventsPerIp: { limit: 120, windowSeconds: 60 },
 } satisfies Record<string, RateLimitRule>;

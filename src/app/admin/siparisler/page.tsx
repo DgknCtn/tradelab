@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Badge, formatDateTime, Section, Table } from "@/components/admin/fields";
-import { fieldClass } from "@/components/marketing/form-parts";
+import { selectClass } from "@/components/marketing/form-parts";
 import { Button } from "@/components/ui/button";
 import { ENROLLMENT_LABELS, ORDER_STATUS_LABELS } from "@/lib/admin/labels";
 import { listOrders, ORDER_PAGE_SIZE } from "@/server/admin/queries";
 import { requireAdmin } from "@/server/auth/guards";
 import { formatPrice } from "@/server/mentorship/queries";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Siparişler" };
 
@@ -16,7 +17,7 @@ const str = (v: string | string[] | undefined) => (typeof v === "string" && v ? 
 
 export default function OrdersPage({ searchParams }: PageProps<"/admin/siparisler">) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Yükleniyor…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Orders searchParams={searchParams} />
     </Suspense>
   );
@@ -32,11 +33,11 @@ async function Orders({ searchParams }: { searchParams: Search }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-semibold">Siparişler</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Siparişler</h1>
         <form method="get" className="flex items-end gap-3 text-sm">
           <label className="space-y-1">
             <span className="text-muted-foreground block text-xs">Durum</span>
-            <select name="durum" defaultValue={status ?? ""} className={`${fieldClass} h-10`}>
+            <select name="durum" defaultValue={status ?? ""} className={`${selectClass} h-11`}>
               <option value="">Tümü</option>
               {Object.entries(ORDER_STATUS_LABELS).map(([v, l]) => (
                 <option key={v} value={v}>
@@ -45,7 +46,7 @@ async function Orders({ searchParams }: { searchParams: Search }) {
               ))}
             </select>
           </label>
-          <Button type="submit" size="lg">
+          <Button type="submit" size="lg" className="h-11 px-4">
             Filtrele
           </Button>
         </form>

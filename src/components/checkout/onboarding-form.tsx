@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FieldError, fieldClass } from "@/components/marketing/form-parts";
+import { FieldError, fieldClass, selectClass } from "@/components/marketing/form-parts";
 import { Button } from "@/components/ui/button";
 import { MARKET_OPTIONS } from "@/lib/validation/lead";
 import { AVAILABILITY, EXPERIENCE_DURATION, WEEKLY_HOURS } from "@/lib/validation/onboarding";
@@ -69,7 +69,7 @@ function Select({
         defaultValue={value ?? ""}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${name}-error` : undefined}
-        className={fieldClass}
+        className={selectClass}
       >
         <option value="" disabled>
           Seç

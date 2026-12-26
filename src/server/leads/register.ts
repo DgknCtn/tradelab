@@ -7,8 +7,10 @@ import { POLICY_VERSIONS } from "@/server/consent/policies";
 import { enqueueSignupSequence } from "@/server/email/jobs";
 
 /**
- * Kayıt formundan lead oluşturur. Aynı e-posta tekrar gelirse yeni hesap
- * açılmaz (isNew=false); yalnızca işaretlenmişse yeni pazarlama izni eklenir.
+ * Kayıt formundan lead oluşturur. Aynı e-posta tekrar gelirse yeni hesap açılmaz
+ * (isNew=false) ve mevcut hesabın izinlerine dokunulmaz: form kimlik doğrulamaz, aksi
+ * hâlde herhangi biri başkasının geri çektiği pazarlama iznini yeniden açabilirdi.
+ * Mevcut kullanıcı iznini giriş yaptıktan sonra /hesabim sayfasından yönetir.
  */
 export async function createLead(
   input: LeadFormInput,
@@ -60,7 +62,7 @@ export async function createLead(
       );
     }
 
-    if (input.marketingEmail) {
+    if (isNew && input.marketingEmail) {
       consentRows.push({
         userId,
         consentType: "marketing_email",

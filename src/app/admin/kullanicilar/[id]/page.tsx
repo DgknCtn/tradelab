@@ -6,6 +6,10 @@ import { ActionForm } from "@/components/admin/action-form";
 import { Badge, Field, formatDateTime, Section, Table } from "@/components/admin/fields";
 import {
   CONSENT_LABELS,
+  EMAIL_LABELS,
+  EXPERIENCE_LABELS,
+  MARKET_LABELS,
+  ONBOARDING_VALUE_LABELS,
   ENROLLMENT_LABELS,
   ONBOARDING_LABELS,
   ORDER_STATUS_LABELS,
@@ -15,21 +19,22 @@ import { getUserDetail } from "@/server/admin/queries";
 import { anonymizeUserAction, refundOrderAction } from "@/server/admin/user-actions";
 import { requireAdmin } from "@/server/auth/guards";
 import { formatPrice } from "@/server/mentorship/queries";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Kullanıcı" };
 
 export default function UserDetailPage({ params }: PageProps<"/admin/kullanicilar/[id]">) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Yükleniyor…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <UserDetail params={params} />
     </Suspense>
   );
 }
 
-function formatValue(v: unknown): string {
-  if (Array.isArray(v)) return v.join(", ");
+function formatValue(key: string, v: unknown): string {
   if (v === null || v === undefined || v === "") return "—";
-  return String(v);
+  const label = (x: unknown) => ONBOARDING_VALUE_LABELS[key]?.[String(x)] ?? String(x);
+  return Array.isArray(v) ? v.map(label).join(", ") : label(v);
 }
 
 async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -50,7 +55,7 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
     <div className="space-y-6">
       <div>
         <Link href="/admin/leadler" className="text-muted-foreground hover:text-foreground text-sm">
-          ← Leadler
+          ← Kullanıcılar
         </Link>
         <h1 className="mt-2 text-2xl font-semibold break-all">{user.email}</h1>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -63,6 +68,9 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
             {user.emailVerified ? "E-posta doğrulandı" : "Doğrulanmadı"}
           </Badge>
           {deleted ? <Badge tone="bad">Silindi (anonim)</Badge> : null}
+          {d.deletionRequestedAt ? (
+            <Badge tone="warn">Silme talebi: {formatDateTime(d.deletionRequestedAt)}</Badge>
+          ) : null}
           {user.role === "admin" ? <Badge>admin</Badge> : null}
         </div>
       </div>
@@ -75,9 +83,9 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
             <dt className="text-muted-foreground">Kayıt</dt>
             <dd>{formatDateTime(user.createdAt)}</dd>
             <dt className="text-muted-foreground">Piyasa</dt>
-            <dd>{profile?.marketInterest ?? "—"}</dd>
+            <dd>{profile?.marketInterest ? MARKET_LABELS[profile.marketInterest] : "—"}</dd>
             <dt className="text-muted-foreground">Deneyim</dt>
-            <dd>{profile?.experienceLevel ?? "—"}</dd>
+            <dd>{profile?.experienceLevel ? EXPERIENCE_LABELS[profile.experienceLevel] : "—"}</dd>
             <dt className="text-muted-foreground">Kaynak</dt>
             <dd>{profile?.acquisitionSource ?? "—"}</dd>
             <dt className="text-muted-foreground">Kampanya</dt>
@@ -191,7 +199,7 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
                 <div key={k} className="contents">
                   <dt className="text-muted-foreground">{ONBOARDING_LABELS[k] ?? k}</dt>
                   <dd className="whitespace-pre-wrap">
-                    {k === "submittedAt" ? formatDateTime(String(v)) : formatValue(v)}
+                    {k === "submittedAt" ? formatDateTime(String(v)) : formatValue(k, v)}
                   </dd>
                 </div>
               ))}
@@ -202,12 +210,12 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
         </Section>
       ))}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <Section title="E-postalar">
           <Table head={["Şablon", "Plan", "Durum"]}>
             {d.emails.map((j) => (
               <tr key={j.id}>
-                <td className="py-2 pr-4 font-mono text-xs">{j.template}</td>
+                <td className="py-2 pr-4">{EMAIL_LABELS[j.template] ?? j.template}</td>
                 <td className="py-2 pr-4 whitespace-nowrap">{formatDateTime(j.scheduledAt)}</td>
                 <td className="py-2 pr-4">
                   {j.sentAt ? (

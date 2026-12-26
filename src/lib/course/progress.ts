@@ -43,3 +43,19 @@ export function neighbours(lessons: LessonRef[], lessonId: string) {
     next: i >= 0 && i < sorted.length - 1 ? sorted[i + 1] : null,
   };
 }
+
+/** Videosuz derslerde okuma süresi tahmini (Türkçe metin için ~200 kelime/dk), en az 1. */
+export function readingMinutes(body: string | null | undefined): number | null {
+  const words = body?.trim().split(/\s+/).filter(Boolean).length ?? 0;
+  return words === 0 ? null : Math.max(1, Math.round(words / 200));
+}
+
+/** Ders listesinde gösterilen süre: tanımlı video süresi, yoksa okuma tahmini. */
+export function lessonDuration(l: {
+  durationSeconds: number | null;
+  body: string | null;
+}): string | null {
+  if (l.durationSeconds) return `${Math.max(1, Math.round(l.durationSeconds / 60))} dk`;
+  const minutes = readingMinutes(l.body);
+  return minutes ? `${minutes} dk okuma` : null;
+}

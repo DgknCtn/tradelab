@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import type { FormState } from "@/server/leads/actions";
 
 export const fieldClass =
-  "block h-12 w-full rounded-[10px] border border-input bg-card px-3.5 text-base text-foreground shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 aria-invalid:border-destructive aria-invalid:ring-destructive/20";
+  "block h-12 w-full rounded-[10px] border border-input bg-card px-3.5 text-base text-foreground outline-none transition-colors hover:border-foreground/30 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 aria-invalid:border-destructive aria-invalid:ring-destructive/20";
+
+export const selectClass = `${fieldClass} select-arrow`;
 
 export function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -13,9 +14,9 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
 }
 
 /** Form geneli hata mesajı; ekran okuyucuya duyurulur. */
-export function FormMessage({ state }: { state: FormState }) {
+export function FormMessage({ state }: { state: { status: string; message?: string } }) {
   return (
-    <div aria-live="polite">
+    <div aria-live="polite" className="empty:hidden">
       {state.status === "error" && state.message ? (
         <p
           role="alert"

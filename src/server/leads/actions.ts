@@ -39,7 +39,15 @@ async function allowed(): Promise<boolean> {
 /** `sonra`: giriş sonrası dönülecek site içi yol (ör. checkout); yoksa kurs. */
 async function sendMagicLink(email: string, next?: string): Promise<FormState> {
   try {
-    await signIn("resend", { email, redirectTo: safeNextPath(next) ?? AFTER_LOGIN });
+    const target: string = await signIn("resend", {
+      email,
+      redirectTo: safeNextPath(next) ?? AFTER_LOGIN,
+      redirect: false,
+    });
+    // Auth.js ara adresine (/api/auth/verify-request) gitmek adres çubuğunda o adresi bırakıyordu;
+    // doğrudan sayfaya gidilir. Diğer hedefler signIn callback'inin döndürdüğü durum sayfalarıdır.
+    const url = new URL(target, "http://localhost");
+    redirect(url.pathname.endsWith("/verify-request") ? VERIFY_PAGE : url.pathname + url.search);
   } catch (error) {
     unstable_rethrow(error); // başarılı akış redirect fırlatır
     console.error("[auth] giriş bağlantısı gönderilemedi", error);

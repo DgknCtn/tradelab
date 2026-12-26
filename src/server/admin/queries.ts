@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, ilike, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { rate } from "@/lib/admin/format";
 import { db, schema } from "@/server/db";
 
@@ -18,7 +18,9 @@ function attributionFilter(f: FunnelFilter): SQL {
     );
   }
   if (f.campaign) {
-    parts.push(sql`coalesce(lp.campaign_tag, e.attribution->>'utm_campaign') = ${f.campaign}`);
+    parts.push(
+      sql`coalesce(lp.campaign_tag, e.attribution->>'utm_campaign', e.attribution->>'utm_content') = ${f.campaign}`,
+    );
   }
   return sql.join(parts, sql` and `);
 }
@@ -133,7 +135,10 @@ export async function listLeads(p: {
   page: number;
 }) {
   const conds: SQL[] = [];
-  if (p.q) conds.push(ilike(schema.users.email, `%${p.q.replace(/[%_\\]/g, "\\$&")}%`));
+  if (p.q) {
+    const like = `%${p.q.replace(/[%_\\]/g, "\\$&")}%`;
+    conds.push(or(ilike(schema.users.email, like), ilike(schema.users.name, like))!);
+  }
   if (p.stage && (schema.leadStage.enumValues as readonly string[]).includes(p.stage)) {
     conds.push(eq(schema.users.leadStage, p.stage as LeadStage));
   }
@@ -175,63 +180,82 @@ export async function getUserDetail(userId: string) {
   const user = await db.query.users.findFirst({ where: eq(schema.users.id, userId) });
   if (!user) return null;
 
-  const [profile, consents, orders, enrollments, events, emails, progress] = await Promise.all([
-    db.query.leadProfiles.findFirst({ where: eq(schema.leadProfiles.userId, userId) }),
-    db.query.consents.findMany({
-      where: eq(schema.consents.userId, userId),
-      orderBy: desc(schema.consents.capturedAt),
-    }),
-    db
-      .select({
-        id: schema.orders.id,
-        status: schema.orders.orderStatus,
-        amount: schema.orders.amount,
-        currency: schema.orders.currency,
-        createdAt: schema.orders.createdAt,
-        program: schema.mentorshipPrograms.title,
-        paymentStatus: schema.payments.paymentStatus,
-        provider: schema.payments.provider,
-        failureReason: schema.payments.failureReason,
-      })
-      .from(schema.orders)
-      .innerJoin(
-        schema.mentorshipPrograms,
-        eq(schema.mentorshipPrograms.id, schema.orders.programId),
-      )
-      .leftJoin(schema.payments, eq(schema.payments.orderId, schema.orders.id))
-      .where(eq(schema.orders.userId, userId))
-      .orderBy(desc(schema.orders.createdAt)),
-    db.query.enrollments.findMany({
-      where: eq(schema.enrollments.userId, userId),
-      orderBy: desc(schema.enrollments.createdAt),
-    }),
-    db.query.analyticsEvents.findMany({
-      where: eq(schema.analyticsEvents.userId, userId),
-      orderBy: desc(schema.analyticsEvents.occurredAt),
-      limit: 100,
-      columns: { id: true, eventName: true, occurredAt: true, properties: true },
-    }),
-    db.query.emailJobs.findMany({
-      where: eq(schema.emailJobs.userId, userId),
-      orderBy: desc(schema.emailJobs.scheduledAt),
-      limit: 30,
-    }),
-    db
-      .select({
-        course: schema.courses.title,
-        lesson: schema.lessons.title,
-        position: schema.lessons.position,
-        status: schema.lessonProgress.status,
-        completedAt: schema.lessonProgress.completedAt,
-      })
-      .from(schema.lessonProgress)
-      .innerJoin(schema.lessons, eq(schema.lessons.id, schema.lessonProgress.lessonId))
-      .innerJoin(schema.courses, eq(schema.courses.id, schema.lessons.courseId))
-      .where(eq(schema.lessonProgress.userId, userId))
-      .orderBy(asc(schema.courses.title), asc(schema.lessons.position)),
-  ]);
+  const [profile, consents, orders, enrollments, events, emails, progress, deletion] =
+    await Promise.all([
+      db.query.leadProfiles.findFirst({ where: eq(schema.leadProfiles.userId, userId) }),
+      db.query.consents.findMany({
+        where: eq(schema.consents.userId, userId),
+        orderBy: desc(schema.consents.capturedAt),
+      }),
+      db
+        .select({
+          id: schema.orders.id,
+          status: schema.orders.orderStatus,
+          amount: schema.orders.amount,
+          currency: schema.orders.currency,
+          createdAt: schema.orders.createdAt,
+          program: schema.mentorshipPrograms.title,
+          paymentStatus: schema.payments.paymentStatus,
+          provider: schema.payments.provider,
+          failureReason: schema.payments.failureReason,
+        })
+        .from(schema.orders)
+        .innerJoin(
+          schema.mentorshipPrograms,
+          eq(schema.mentorshipPrograms.id, schema.orders.programId),
+        )
+        .leftJoin(schema.payments, eq(schema.payments.orderId, schema.orders.id))
+        .where(eq(schema.orders.userId, userId))
+        .orderBy(desc(schema.orders.createdAt)),
+      db.query.enrollments.findMany({
+        where: eq(schema.enrollments.userId, userId),
+        orderBy: desc(schema.enrollments.createdAt),
+      }),
+      db.query.analyticsEvents.findMany({
+        where: eq(schema.analyticsEvents.userId, userId),
+        orderBy: desc(schema.analyticsEvents.occurredAt),
+        limit: 100,
+        columns: { id: true, eventName: true, occurredAt: true, properties: true },
+      }),
+      db.query.emailJobs.findMany({
+        where: eq(schema.emailJobs.userId, userId),
+        orderBy: desc(schema.emailJobs.scheduledAt),
+        limit: 30,
+      }),
+      db
+        .select({
+          course: schema.courses.title,
+          lesson: schema.lessons.title,
+          position: schema.lessons.position,
+          status: schema.lessonProgress.status,
+          completedAt: schema.lessonProgress.completedAt,
+        })
+        .from(schema.lessonProgress)
+        .innerJoin(schema.lessons, eq(schema.lessons.id, schema.lessonProgress.lessonId))
+        .innerJoin(schema.courses, eq(schema.courses.id, schema.lessons.courseId))
+        .where(eq(schema.lessonProgress.userId, userId))
+        .orderBy(asc(schema.courses.title), asc(schema.lessons.position)),
+      db.query.dataRequests.findFirst({
+        where: and(
+          eq(schema.dataRequests.userId, userId),
+          eq(schema.dataRequests.type, "delete"),
+          eq(schema.dataRequests.status, "pending"),
+        ),
+        columns: { requestedAt: true },
+      }),
+    ]);
 
-  return { user, profile, consents, orders, enrollments, events, emails, progress };
+  return {
+    user,
+    profile,
+    consents,
+    orders,
+    enrollments,
+    events,
+    emails,
+    progress,
+    deletionRequestedAt: deletion?.requestedAt ?? null,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -250,6 +274,21 @@ export async function listCoursesWithLessons() {
       })
     : [];
   return courses.map((c) => ({ ...c, lessons: lessons.filter((l) => l.courseId === c.id) }));
+}
+
+/** Kullanıcıların /hesabim üzerinden açtığı, henüz sonuçlanmamış silme talepleri. */
+export async function listPendingDeletionRequests() {
+  return db
+    .select({
+      id: schema.dataRequests.id,
+      requestedAt: schema.dataRequests.requestedAt,
+      userId: schema.users.id,
+      email: schema.users.email,
+    })
+    .from(schema.dataRequests)
+    .innerJoin(schema.users, eq(schema.users.id, schema.dataRequests.userId))
+    .where(and(eq(schema.dataRequests.type, "delete"), eq(schema.dataRequests.status, "pending")))
+    .orderBy(asc(schema.dataRequests.requestedAt));
 }
 
 export const ORDER_PAGE_SIZE = 50;

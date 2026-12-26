@@ -4,11 +4,12 @@
  * Metin değiştiğinde src/server/consent/policies.ts içindeki sürümü artırın.
  */
 
+import { SITE } from "./site";
+
 export type LegalSection = { heading: string; paragraphs: string[] };
 export type LegalDoc = { slug: string; title: string; summary: string; sections: LegalSection[] };
 
-const company = "[Şirket / şahıs unvanı]";
-const contact = "[iletişim e-postası]";
+const { company, contactEmail: contact } = SITE;
 
 export const LEGAL_DOCS: LegalDoc[] = [
   {

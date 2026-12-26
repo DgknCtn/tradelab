@@ -38,7 +38,7 @@ async function FakePayment({
 
   return (
     <div className="border-input bg-card rounded-xl border-2 border-dashed p-6">
-      <p className="text-destructive text-xs font-semibold tracking-[0.08em] uppercase">
+      <p className="text-destructive text-sm font-semibold">
         Geliştirme ortamı · gerçek ödeme değil
       </p>
       <h1 className="mt-3 text-2xl font-semibold">Sahte ödeme sayfası</h1>

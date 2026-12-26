@@ -1,10 +1,11 @@
 "use server";
 
 import { redirect, unstable_rethrow } from "next/navigation";
-import { and, eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { serverEnv } from "@/env";
 import { checkoutFormSchema } from "@/lib/validation/checkout";
 import { formDataToObject } from "@/lib/validation/lead";
+import { getActiveEnrollment } from "@/server/account/queries";
 import { track } from "@/server/analytics/track";
 import { getCurrentUser } from "@/server/auth/guards";
 import { POLICY_VERSIONS } from "@/server/consent/policies";
@@ -56,15 +57,9 @@ export async function startCheckout(
     return fail("Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar dene.");
   }
 
-  const active = await db.query.enrollments.findFirst({
-    where: and(
-      eq(schema.enrollments.userId, user.id),
-      eq(schema.enrollments.programId, program.id),
-      inArray(schema.enrollments.enrollmentStatus, ["active", "onboarded"]),
-    ),
-    columns: { id: true },
-  });
-  if (active) return fail("Bu programa zaten kayıtlısın. Ayrıntılar e-postanda.");
+  const active = await getActiveEnrollment(user.id, program.id);
+  if (active)
+    return fail("Bu programa zaten kayıtlısın. Ayrıntıları hesabım sayfasında görebilirsin.");
 
   // Idempotency: aynı form gönderimi (çift tıklama, yeniden deneme) tek sipariş üretir.
   const [created] = await db

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { requireUser } from "@/server/auth/guards";
 import { db, schema } from "@/server/db";
 import { formatPrice } from "@/server/mentorship/queries";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Ödeme sonucu", robots: { index: false } };
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Ödeme sonucu", robots: { index: fal
 export default function CheckoutResultPage({ searchParams }: PageProps<"/checkout/sonuc">) {
   return (
     <div className="mx-auto w-full max-w-xl px-5 py-12 sm:py-20">
-      <Suspense fallback={<p className="text-muted-foreground">Yükleniyor…</p>}>
+      <Suspense fallback={<PageSkeleton />}>
         <Result searchParams={searchParams} />
       </Suspense>
     </div>
@@ -32,8 +33,8 @@ async function Result({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { siparis } = await searchParams;
-  const user = await requireUser();
   if (typeof siparis !== "string" || !/^[0-9a-f-]{36}$/i.test(siparis)) notFound();
+  const user = await requireUser("/hesabim");
 
   const [order] = await db
     .select({
@@ -88,13 +89,28 @@ async function Result({
     );
   }
 
+  // İade edilmiş ya da mükerrer bildirimle kapanmış sipariş "ödeme başarısız" gibi görünmemeli.
+  if (order.status === "refunded") {
+    return (
+      <>
+        <h1 className="text-3xl font-semibold">Bu sipariş iade edildi</h1>
+        <p className="text-muted-foreground mt-3 leading-relaxed">
+          {formatPrice(order.amount, order.currency)} tutarındaki ödemen iade edildi. Tutarın
+          kartına yansıma süresi bankana göre değişir.
+        </p>
+        <p className="text-muted-foreground mt-6 text-sm">Sipariş no: {order.id}</p>
+      </>
+    );
+  }
+
   return (
     <>
       <CircleAlert aria-hidden className="text-destructive size-10" />
       <h1 className="mt-6 text-3xl font-semibold">Ödeme tamamlanamadı</h1>
       <p className="text-muted-foreground mt-3 leading-relaxed">
-        Kartından çekim yapılmadı. Kart bilgilerini kontrol edip tekrar deneyebilir ya da farklı bir
-        kart kullanabilirsin.
+        Ödemen onaylanmadı ve kaydın açılmadı. Kart bilgilerini kontrol edip tekrar deneyebilir ya
+        da farklı bir kart kullanabilirsin. Hesabında bu tutarda bir çekim görürsen tekrar ödeme
+        yapmadan önce sipariş numaranla bize ulaş.
       </p>
       <Button asChild size="xl" className="mt-8">
         <Link href={`/checkout/${order.programSlug}`}>Tekrar dene</Link>

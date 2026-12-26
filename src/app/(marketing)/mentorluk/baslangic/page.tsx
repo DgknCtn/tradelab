@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button";
 import { serverEnv } from "@/env";
 import { requireUser } from "@/server/auth/guards";
 import { db, schema } from "@/server/db";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Mentorluk başlangıç formu", robots: { index: false } };
 
 export default function OnboardingPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-5 py-12 sm:py-16">
-      <Suspense fallback={<p className="text-muted-foreground">Yükleniyor…</p>}>
+      <Suspense fallback={<PageSkeleton />}>
         <Onboarding />
       </Suspense>
     </div>
@@ -22,7 +23,7 @@ export default function OnboardingPage() {
 }
 
 async function Onboarding() {
-  const user = await requireUser();
+  const user = await requireUser("/mentorluk/baslangic");
   const enrollment = await db.query.enrollments.findFirst({
     where: and(
       eq(schema.enrollments.userId, user.id),
@@ -80,9 +81,7 @@ async function Onboarding() {
 
   return (
     <>
-      <p className="text-primary text-xs font-semibold tracking-[0.08em] uppercase">
-        Mentorluk · başlangıç
-      </p>
+      <p className="text-primary text-sm font-semibold">Mentorluk başlangıcı</p>
       <h1 className="mt-3 text-3xl font-semibold">Seni biraz tanıyalım</h1>
       <p className="text-muted-foreground mt-3 leading-relaxed">
         Bu bilgiler ilk görüşmeyi senin hedefine göre hazırlamamızı sağlar. Birkaç dakika sürer.

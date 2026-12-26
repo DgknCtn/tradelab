@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { fieldClass } from "@/components/marketing/form-parts";
+import { fieldClass, selectClass } from "@/components/marketing/form-parts";
 import { cn } from "@/lib/utils";
 
 /** Yönetim paneli form alanları (sunucu bileşeni; ActionForm içine çocuk olarak verilir). */
@@ -76,7 +76,7 @@ export function StatusSelect({ defaultValue }: { defaultValue: keyof typeof STAT
       <label htmlFor="f-status" className="block text-sm font-medium">
         Durum
       </label>
-      <select id="f-status" name="status" defaultValue={defaultValue} className={fieldClass}>
+      <select id="f-status" name="status" defaultValue={defaultValue} className={selectClass}>
         {Object.entries(STATUS_LABELS).map(([v, l]) => (
           <option key={v} value={v}>
             {l}
@@ -144,7 +144,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
   return (
     <div className="-mx-5 overflow-x-auto px-5">
       <table className="w-full min-w-[40rem] text-left text-sm">
-        <thead className="border-border text-muted-foreground border-b text-xs uppercase">
+        <thead className="border-border text-muted-foreground border-b text-xs">
           <tr>
             {head.map((h) => (
               <th key={h} scope="col" className="py-2 pr-4 font-medium">

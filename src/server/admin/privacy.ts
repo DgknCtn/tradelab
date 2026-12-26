@@ -44,7 +44,7 @@ export async function exportUserData(userId: string) {
 export async function anonymizeUser(userId: string, actorId: string) {
   const user = await db.query.users.findFirst({
     where: eq(schema.users.id, userId),
-    columns: { id: true, role: true, accountStatus: true },
+    columns: { id: true, email: true, role: true, accountStatus: true },
   });
   if (!user) return { ok: false as const, error: "Kullanıcı bulunamadı." };
   if (user.role === "admin") return { ok: false as const, error: "Admin hesabı silinemez." };
@@ -53,6 +53,10 @@ export async function anonymizeUser(userId: string, actorId: string) {
   await db.transaction(async (tx) => {
     await tx.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
     await tx.delete(schema.accounts).where(eq(schema.accounts.userId, userId));
+    // Bekleyen giriş bağlantıları e-posta adresini içerir.
+    await tx
+      .delete(schema.verificationTokens)
+      .where(eq(schema.verificationTokens.identifier, user.email));
     await tx.delete(schema.leadProfiles).where(eq(schema.leadProfiles.userId, userId));
     await tx
       .delete(schema.emailJobs)
@@ -71,13 +75,26 @@ export async function anonymizeUser(userId: string, actorId: string) {
         accountStatus: "deleted",
       })
       .where(eq(schema.users.id, userId));
-    await tx.insert(schema.dataRequests).values({
-      userId,
-      type: "delete",
-      status: "completed",
+    // Kullanıcının bekleyen silme talebi varsa onu kapat; yoksa işlemi yeni kayıt olarak yaz.
+    const done = {
+      status: "completed" as const,
       note: `admin:${actorId}`,
       completedAt: new Date(),
-    });
+    };
+    const closed = await tx
+      .update(schema.dataRequests)
+      .set(done)
+      .where(
+        and(
+          eq(schema.dataRequests.userId, userId),
+          eq(schema.dataRequests.type, "delete"),
+          eq(schema.dataRequests.status, "pending"),
+        ),
+      )
+      .returning({ id: schema.dataRequests.id });
+    if (closed.length === 0) {
+      await tx.insert(schema.dataRequests).values({ userId, type: "delete", ...done });
+    }
   });
   return { ok: true as const };
 }

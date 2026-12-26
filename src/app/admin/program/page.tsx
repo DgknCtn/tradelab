@@ -8,12 +8,13 @@ import { formatTryInput } from "@/lib/admin/format";
 import { updateProgram } from "@/server/admin/content-actions";
 import { requireAdmin } from "@/server/auth/guards";
 import { db, schema } from "@/server/db";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Mentorluk programı" };
 
 export default function ProgramAdminPage() {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Yükleniyor…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Programs />
     </Suspense>
   );

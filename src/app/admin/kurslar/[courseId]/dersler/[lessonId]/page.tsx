@@ -8,6 +8,7 @@ import { Field, Section, StatusSelect, TextArea } from "@/components/admin/field
 import { saveLesson } from "@/server/admin/content-actions";
 import { requireAdmin } from "@/server/auth/guards";
 import { db, schema } from "@/server/db";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Ders" };
 
@@ -17,7 +18,7 @@ export default function LessonEditPage({
   params,
 }: PageProps<"/admin/kurslar/[courseId]/dersler/[lessonId]">) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Yükleniyor…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <LessonEdit params={params} />
     </Suspense>
   );

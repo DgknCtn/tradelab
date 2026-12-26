@@ -57,3 +57,15 @@ callback, webhook (`X-IYZ-SIGNATURE-V3`) ve iade (Refund V2) ayrıca denenmeli.
   geçilmeli ya da şifreli `pg_dump` ile düzenli yedek kurulmalı (yedek kişisel veri içerir; saklama yeri
   KVKK açısından değerlendirilmeli).
 - Sentry yapılandırması hazır ama hesap/DSN yok; ödeme ve e-posta hataları için alarm kurulması önerilir.
+
+## Uçtan uca iyileştirme turu (2026-12-26)
+
+Yerel geçici PostgreSQL ve sahte ödeme sağlayıcısıyla, mobil görünümde (390 px) tarayıcıdan doğrulandı:
+
+- Kayıt → e-posta bağlantısı → 6 ders → kurs tamamlama; bağlantı ikinci kez kullanılamıyor.
+- Başarısız ödeme, ardından aynı sipariş için üç eşzamanlı başarılı bildirim: tek sipariş, tek erişim.
+- İmzası bozuk ödeme bildirimi erişim açmıyor; kayıtlı kullanıcı ikinci kez satın alamıyor.
+- `/hesabim`: profil, e-posta izinleri, veri indirme, silme talebi, çıkış.
+- Silme talebi yönetim panelinde görünüyor; öğrenci yönetim verisine erişemiyor.
+
+Doğrulanmayanlar: iyzico (sandbox ve canlı), Resend ile gerçek gönderim, üretim veritabanı.

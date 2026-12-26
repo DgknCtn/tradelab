@@ -45,7 +45,11 @@ Sırayla ilerle. ⚠️ işaretli maddeler tamamlanmadan gerçek kullanıcıya a
 ## 5. Veritabanı
 
 - [ ] Migration'lar uygulanmış olmalı: `npm run db:migrate` (yerelden, `DIRECT_URL` ile).
-- [ ] `ADMIN_EMAIL` ile `npm run db:seed` → admin hesabı ve örnek kurs/program.
+- [ ] `ADMIN_EMAIL` ile `npm run db:seed` → admin hesabı, ders taslakları ve taslak program.
+      Panelden düzenlenmiş dersin üzerine yazmaz; yalnızca `[PLACEHOLDER]` metinleri doldurur.
+- [ ] `/admin` sayfasındaki **Yayın kontrol listesi**nde zorunlu eksik kalmamalı.
+- [ ] Ders taslakları (`scripts/seed-content.ts`) genel ilkelerdir; kurucu gözden geçirip kendi
+      yöntemiyle panelden güncellemeli.
 - [ ] ⚠️ Yedekleme kararı (bkz. `docs/QA.md` → Yedekleme).
 
 ## 6. İçerik ⚠️

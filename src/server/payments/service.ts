@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { after } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import { track } from "@/server/analytics/track";
 import { dedupeKey, enqueueEmail, processDueEmails } from "@/server/email/jobs";
@@ -19,7 +19,10 @@ export type ConfirmOutcome =
  * tek başına kanıt sayılmaz, sonuç her zaman sağlayıcıdan sorgulanır (claude.md 4.5).
  *
  * Idempotent: aynı bildirim kaç kez gelirse gelsin tek enrollment oluşur.
- * Koruma: payments satırı yalnız "initiated" durumundayken güncellenir.
+ * Koruma: payments satırı yalnız izin verilen geçişlerde güncellenir. Aynı ödeme formunda
+ * ilk kart reddedilip ikincisi onaylanabilir; bu yüzden "failed" → "succeeded" geçişi kabul
+ * edilir (aksi hâlde ödemesi alınan kullanıcıya erişim açılmazdı). "succeeded" ve
+ * "refunded" son durumdur, geri alınmaz.
  */
 export async function confirmPayment(token: string, source: "callback" | "webhook") {
   const provider = getPaymentProvider();
@@ -80,7 +83,10 @@ export async function confirmPayment(token: string, source: "callback" | "webhoo
         failureReason,
       })
       .where(
-        and(eq(schema.payments.id, payment.id), eq(schema.payments.paymentStatus, "initiated")),
+        and(
+          eq(schema.payments.id, payment.id),
+          inArray(schema.payments.paymentStatus, payableFrom(status)),
+        ),
       )
       .returning({ id: schema.payments.id });
     if (updated.length === 0) return false; // daha önce işlendi → no-op
@@ -127,8 +133,13 @@ export async function confirmPayment(token: string, source: "callback" | "webhoo
   return { kind: "processed", orderId: order.id, status, changed } as ConfirmOutcome;
 }
 
+/** Verilen sonucun uygulanabileceği mevcut ödeme durumları. */
+function payableFrom(status: "succeeded" | "failed"): ("initiated" | "failed")[] {
+  return status === "succeeded" ? ["initiated", "failed"] : ["initiated"];
+}
+
 /**
- * Admin tarafından tetiklenen iade (UI M5'te). Sağlayıcı iadeyi onaylarsa
+ * Admin tarafından tetiklenen iade. Sağlayıcı iadeyi onaylarsa
  * sipariş "refunded", erişim "revoked" olur.
  */
 export async function refundOrder(orderId: string, ctx: { actorUserId: string; ip: string }) {

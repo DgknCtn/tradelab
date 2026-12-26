@@ -35,6 +35,12 @@ const field = (fd: FormData, k: string) => {
   return typeof v === "string" ? v : "";
 };
 
+/** Postgres 23505; drizzle asıl hatayı `cause` içinde sarmalar. */
+function isUniqueViolation(error: unknown): boolean {
+  const code = (e: unknown) => (e as { code?: unknown } | null | undefined)?.code;
+  return code(error) === "23505" || code((error as Error | undefined)?.cause) === "23505";
+}
+
 const slugField = z
   .string()
   .trim()
@@ -87,7 +93,8 @@ export async function updateCourse(
             : current.publishedAt,
       })
       .where(eq(schema.courses.id, courseId));
-  } catch {
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
     return { status: "error", fieldErrors: { slug: "Bu adres başka bir kursta kullanılıyor." } };
   }
   invalidateCourse(current.slug, parsed.data.slug);
@@ -161,7 +168,8 @@ export async function saveLesson(
         .where(eq(schema.lessons.courseId, courseId));
       await db.insert(schema.lessons).values({ ...values, courseId, position: (last ?? 0) + 1 });
     }
-  } catch {
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
     return { status: "error", fieldErrors: { slug: "Bu adres bu kursta başka bir derste var." } };
   }
 

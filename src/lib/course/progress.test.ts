@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeCourseProgress, neighbours, type LessonRef } from "./progress";
+import { computeCourseProgress, neighbours, type LessonRef, lessonDuration } from "./progress";
 
 const lessons: LessonRef[] = [3, 1, 2].map((p) => ({
   id: `l${p}`,
@@ -67,5 +67,16 @@ describe("neighbours", () => {
     });
     expect(neighbours(lessons, "l1").prev).toBeNull();
     expect(neighbours(lessons, "l3").next).toBeNull();
+  });
+});
+
+describe("lessonDuration", () => {
+  it("tanımlı süreyi okuma tahminine tercih eder", () => {
+    expect(lessonDuration({ durationSeconds: 540, body: "a ".repeat(1000) })).toBe("9 dk");
+    expect(lessonDuration({ durationSeconds: null, body: "a ".repeat(1000) })).toBe("5 dk okuma");
+  });
+  it("kısa metinde en az 1 dakika, metin yoksa boş döner", () => {
+    expect(lessonDuration({ durationSeconds: null, body: "kısa" })).toBe("1 dk okuma");
+    expect(lessonDuration({ durationSeconds: null, body: "  " })).toBeNull();
   });
 });

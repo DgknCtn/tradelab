@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist_Mono, Inter } from "next/font/google";
+import { Caveat, Fraunces, Geist_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
 // latin-ext: Türkçe karakterler (ğ, ş, ı, İ) için gerekli.
-const inter = Inter({
+const sans = Instrument_Sans({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
 });
@@ -15,9 +15,18 @@ const fraunces = Fraunces({
   axes: ["opsz"],
 });
 
+// El yazısı notlar: yalnız örnek plan yaprağı ve kısa kenar notları.
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin", "latin-ext"],
+  weight: "600",
+  preload: false,
+});
+
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin", "latin-ext"],
+  preload: false, // yalnız yönetim panelinde
 });
 
 export const metadata: Metadata = {
@@ -39,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${inter.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${sans.variable} ${fraunces.variable} ${caveat.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a

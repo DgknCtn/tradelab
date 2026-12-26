@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useActionState, useRef } from "react";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sendClientEvent } from "@/lib/client-events";
 import { EXPERIENCE_OPTIONS, MARKET_OPTIONS } from "@/lib/validation/lead";
 import { registerLead, type FormState } from "@/server/leads/actions";
-import { FieldError, FormMessage, fieldClass, Honeypot } from "./form-parts";
+import { FieldError, FormMessage, fieldClass, Honeypot, selectClass } from "./form-parts";
 import { NextPathField } from "./next-path-field";
 
 const initialState: FormState = { status: "idle" };
@@ -16,6 +17,7 @@ export function LeadForm({ submitLabel }: { submitLabel: string }) {
   const started = useRef(false);
   const errors = state.fieldErrors ?? {};
   const v = state.values ?? {};
+  const hasDetails = Boolean(v.name || v.marketInterest || v.experienceLevel);
 
   function onFirstInteraction() {
     if (started.current) return;
@@ -24,7 +26,7 @@ export function LeadForm({ submitLabel }: { submitLabel: string }) {
   }
 
   return (
-    <form action={formAction} onFocus={onFirstInteraction} noValidate className="space-y-5">
+    <form action={formAction} onFocus={onFirstInteraction} noValidate className="space-y-4">
       <FormMessage state={state} />
 
       <div className="space-y-1.5">
@@ -37,6 +39,7 @@ export function LeadForm({ submitLabel }: { submitLabel: string }) {
           type="email"
           inputMode="email"
           autoComplete="email"
+          placeholder="ornek@eposta.com"
           required
           defaultValue={v.email}
           aria-invalid={errors.email ? true : undefined}
@@ -52,61 +55,68 @@ export function LeadForm({ submitLabel }: { submitLabel: string }) {
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="lead-name" className="block text-sm font-medium">
-          Adın <span className="text-muted-foreground font-normal">(isteğe bağlı)</span>
-        </label>
-        <input
-          id="lead-name"
-          name="name"
-          type="text"
-          autoComplete="given-name"
-          maxLength={80}
-          defaultValue={v.name}
-          className={fieldClass}
-        />
-      </div>
+      {/* İsteğe bağlı alanlar kapalı başlar: ilk bakışta tek alan görünür. */}
+      <details className="group" open={hasDetails}>
+        <summary className="text-primary inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+          <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+          Kendinden bahset (isteğe bağlı)
+        </summary>
+        <div className="space-y-5 pt-3 pb-1">
+          <div className="space-y-1.5">
+            <label htmlFor="lead-name" className="block text-sm font-medium">
+              Adın
+            </label>
+            <input
+              id="lead-name"
+              name="name"
+              type="text"
+              autoComplete="given-name"
+              maxLength={80}
+              defaultValue={v.name}
+              className={fieldClass}
+            />
+          </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="lead-market" className="block text-sm font-medium">
-            İlgilendiğin piyasa{" "}
-            <span className="text-muted-foreground font-normal">(isteğe bağlı)</span>
-          </label>
-          <select
-            id="lead-market"
-            name="marketInterest"
-            defaultValue={v.marketInterest ?? ""}
-            className={fieldClass}
-          >
-            <option value="">Seçmek istemiyorum</option>
-            {MARKET_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="lead-market" className="block text-sm font-medium">
+                İlgilendiğin piyasa
+              </label>
+              <select
+                id="lead-market"
+                name="marketInterest"
+                defaultValue={v.marketInterest ?? ""}
+                className={selectClass}
+              >
+                <option value="">Seçmek istemiyorum</option>
+                {MARKET_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="lead-experience" className="block text-sm font-medium">
+                Deneyim seviyen
+              </label>
+              <select
+                id="lead-experience"
+                name="experienceLevel"
+                defaultValue={v.experienceLevel ?? ""}
+                className={selectClass}
+              >
+                <option value="">Seçmek istemiyorum</option>
+                {EXPERIENCE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
-        <div className="space-y-1.5">
-          <label htmlFor="lead-experience" className="block text-sm font-medium">
-            Deneyim seviyen{" "}
-            <span className="text-muted-foreground font-normal">(isteğe bağlı)</span>
-          </label>
-          <select
-            id="lead-experience"
-            name="experienceLevel"
-            defaultValue={v.experienceLevel ?? ""}
-            className={fieldClass}
-          >
-            <option value="">Seçmek istemiyorum</option>
-            {EXPERIENCE_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      </details>
 
       {/* Pazarlama izni: ayrı ve varsayılan olarak işaretsiz (claude.md 5.4, KVKK). */}
       <div className="flex gap-3">
