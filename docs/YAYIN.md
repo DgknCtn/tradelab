@@ -26,25 +26,25 @@ Sırayla ilerle. ⚠️ işaretli maddeler tamamlanmadan gerçek kullanıcıya a
 
 ## 4. Vercel ortam değişkenleri (Production)
 
-| Değişken                                                 | Not                                                                         |
-| -------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `DATABASE_URL`                                           | Supabase transaction pooler (6543)                                          |
-| `DIRECT_URL`                                             | Supabase session pooler (5432) — migration için                             |
-| `AUTH_SECRET`                                            | **Zorunlu.** `npx auth secret` ile yeni üret (yereldekini kullanma)         |
-| `NEXT_PUBLIC_APP_URL`                                    | `https://alanadin` (e-posta bağlantıları ve ödeme callback'i bunu kullanır) |
-| `RESEND_API_KEY`, `EMAIL_FROM`                           | Bölüm 2                                                                     |
-| `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` | Bölüm 3                                                                     |
-| `CRON_SECRET`                                            | **Zorunlu.** `openssl rand -hex 32`; yoksa günlük e-postalar çalışmaz       |
-| `ADMIN_EMAIL`                                            | Yönetim paneline girecek e-posta                                            |
-| `BOOKING_URL`                                            | Opsiyonel: Cal.com/Calendly ilk görüşme bağlantısı                          |
-| `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_TOKEN_KEY`      | Opsiyonel: Bunny ile video                                                  |
-| `SENTRY_*`, `NEXT_PUBLIC_SENTRY_DSN`                     | Opsiyonel ama önerilir                                                      |
+| Değişken                                                 | Not                                                                                                             |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                           | Supabase transaction pooler (6543). Vercel'de Supabase bağlantısı kuruluysa gerekmez: `POSTGRES_URL` kullanılır |
+| `DIRECT_URL`                                             | Supabase session pooler (5432) — migration için                                                                 |
+| `AUTH_SECRET`                                            | **Zorunlu.** `npx auth secret` ile yeni üret (yereldekini kullanma)                                             |
+| `NEXT_PUBLIC_APP_URL`                                    | `https://alanadin` (e-posta bağlantıları ve ödeme callback'i bunu kullanır)                                     |
+| `RESEND_API_KEY`, `EMAIL_FROM`                           | Bölüm 2                                                                                                         |
+| `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` | Bölüm 3                                                                                                         |
+| `CRON_SECRET`                                            | **Zorunlu.** `openssl rand -hex 32`; yoksa günlük e-postalar çalışmaz                                           |
+| `ADMIN_EMAIL`                                            | Yönetim paneline girecek e-posta                                                                                |
+| `BOOKING_URL`                                            | Opsiyonel: Cal.com/Calendly ilk görüşme bağlantısı                                                              |
+| `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_TOKEN_KEY`      | Opsiyonel: Bunny ile video                                                                                      |
+| `SENTRY_*`, `NEXT_PUBLIC_SENTRY_DSN`                     | Opsiyonel ama önerilir                                                                                          |
 
 `ALLOW_FAKE_PAYMENTS` üretimde **tanımlanmamalı** (Vercel production'da zaten devre dışı).
 
 ## 5. Veritabanı
 
-- [ ] Migration'lar uygulanmış olmalı: `npm run db:migrate` (yerelden, `DIRECT_URL` ile).
+- Üretim dağıtımı migration ve seed'i kendisi çalıştırır (`vercel-build` → `scripts/vercel-prepare.ts`).
 - [ ] `ADMIN_EMAIL` ile `npm run db:seed` → admin hesabı, ders taslakları ve taslak program.
       Panelden düzenlenmiş dersin üzerine yazmaz; yalnızca `[PLACEHOLDER]` metinleri doldurur.
 - [ ] `/admin` sayfasındaki **Yayın kontrol listesi**nde zorunlu eksik kalmamalı.

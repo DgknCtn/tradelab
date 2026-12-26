@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appUrl, databaseUrls } from "@/lib/deploy-env";
 
 /** Boş string'i "tanımsız" kabul eder (.env dosyasında `KEY=` gibi satırlar için). */
 const optional = <T extends z.ZodType>(schema: T) =>
@@ -24,13 +25,17 @@ const serverSchema = z.object({
   CRON_SECRET: optional(z.string().min(16)),
   // Onboarding sonrası ilk görüşme için harici takvim bağlantısı (Cal.com, Calendly vb.).
   BOOKING_URL: optional(z.url()),
-  NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
+  NEXT_PUBLIC_APP_URL: z.url(),
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;
 
 export function parseServerEnv(raw: Record<string, string | undefined>): ServerEnv {
-  const result = serverSchema.safeParse(raw);
+  const result = serverSchema.safeParse({
+    ...raw,
+    ...databaseUrls(raw),
+    NEXT_PUBLIC_APP_URL: appUrl(raw),
+  });
   if (!result.success) {
     const issues = result.error.issues
       .map((i) => `  - ${i.path.join(".")}: ${i.message}`)

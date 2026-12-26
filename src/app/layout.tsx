@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Fraunces, Geist_Mono, Instrument_Sans } from "next/font/google";
+import { appUrl } from "@/lib/deploy-env";
 import "./globals.css";
 
 // latin-ext: Türkçe karakterler (ğ, ş, ı, İ) için gerekli.
@@ -30,7 +31,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(appUrl()),
   title: {
     default: "TradeLab — Sistematik trading eğitimi",
     template: "%s · TradeLab",
